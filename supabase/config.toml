@@ -1,0 +1,26 @@
+project_id = "pena-afiliados"
+
+[db]
+major_version = 17
+
+[auth]
+# Cada persona crea su cuenta; queda como solicitud hasta que la administración la aprueba.
+enable_signup = true
+
+# La sesión se valida dentro de cada función con auth.getUser(). La verificación
+# de la plataforma se desactiva porque solo entiende las claves JWT anteriores.
+[functions.pago-manual]
+verify_jwt = false
+[functions.suscripcion]
+verify_jwt = false
+[functions.estado-pago]
+verify_jwt = false
+[functions.mi-afiliacion]
+verify_jwt = false
+[functions.administracion]
+verify_jwt = false
+# Estas dos no tienen usuario: se autentican por firma y por clave propia.
+[functions.mp-webhook]
+verify_jwt = false
+[functions.mantenimiento]
+verify_jwt = false

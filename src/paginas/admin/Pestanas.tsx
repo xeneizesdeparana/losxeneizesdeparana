@@ -1,0 +1,17 @@
+import { NavLink } from "react-router-dom";
+import { useCuenta, usePuede } from "../../datos/Datos.tsx";
+
+export function Pestanas() {
+  const { pendientes, general } = useCuenta(), puede = usePuede();
+  const lista = [
+    ["/admin", "Afiliados", true],
+    ["/admin/solicitudes", `Solicitudes${pendientes > 0 ? ` (${pendientes})` : ""}`, puede("solicitudes")],
+    ["/admin/categorias", "Categorías", puede("categorias", "importes")],
+    ["/admin/reglas", "Reglas", puede("reglas")],
+    ["/admin/cambios", "Cambios", puede("cambios")],
+    ["/admin/permisos", "Permisos", general],
+  ].filter(([, , ver]) => ver) as [string, string, boolean][];
+  if (lista.length === 1) return null;
+  return <nav aria-label="Administración" className="pestanas mb-8 flex-wrap">
+    {lista.map(([a, t]) => <NavLink key={a} to={a} end={a === "/admin"}>{t}</NavLink>)}</nav>;
+}

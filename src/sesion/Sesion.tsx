@@ -1,0 +1,24 @@
+import type { Session } from "@supabase/supabase-js";
+import { createContext, type ReactNode, useContext, useEffect, useState } from "react";
+import { Navigate, Outlet } from "react-router-dom";
+import { Espera } from "../componentes/Basicos.tsx";
+import { supabase } from "../servicios/supabase.ts";
+
+const Contexto = createContext<{ sesion: Session | null; lista: boolean }>({ sesion: null, lista: false });
+export const useSesion = () => useContext(Contexto);
+
+export function ProveedorSesion({ children }: { children: ReactNode }) {
+  const [estado, setEstado] = useState<{ sesion: Session | null; lista: boolean }>({ sesion: null, lista: false });
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data }) => setEstado({ sesion: data.session, lista: true }));
+    const { data } = supabase.auth.onAuthStateChange((_, sesion) => setEstado({ sesion, lista: true }));
+    return () => data.subscription.unsubscribe();
+  }, []);
+  return <Contexto value={estado}>{children}</Contexto>;
+}
+
+export function SoloConSesion() {
+  const { sesion, lista } = useSesion();
+  if (!lista) return <Espera texto="Cargando" />;
+  return sesion ? <Outlet /> : <Navigate to="/ingresar" replace />;
+}

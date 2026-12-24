@@ -1,0 +1,63 @@
+import { StrictMode } from "react";
+import { createRoot } from "react-dom/client";
+import { HashRouter, Navigate, Route, Routes } from "react-router-dom";
+import "@fontsource-variable/archivo/wdth.css";
+import "./estilos.css";
+import { configurada } from "./comun/config.ts";
+import { Marco } from "./componentes/Marco.tsx";
+import { Con, ConDatos, SoloAdministradores, SoloAfiliados } from "./datos/Datos.tsx";
+import { Ingresar, NuevaClave, Recuperar, Registro } from "./paginas/Acceso.tsx";
+import { Cambios } from "./paginas/admin/Cambios.tsx";
+import { Categorias } from "./paginas/admin/Categorias.tsx";
+import { DetalleAfiliado } from "./paginas/admin/DetalleAfiliado.tsx";
+import { PanelPermisos } from "./paginas/admin/Permisos.tsx";
+import { PanelReglas } from "./paginas/admin/PanelReglas.tsx";
+import { SeguimientoCuotas } from "./paginas/admin/SeguimientoCuotas.tsx";
+import { Solicitudes } from "./paginas/admin/Solicitudes.tsx";
+import { MiCategoria } from "./paginas/MiCategoria.tsx";
+import { Cuotas } from "./paginas/Cuotas.tsx";
+import { Inicio } from "./paginas/Inicio.tsx";
+import { Pagar } from "./paginas/Pagar.tsx";
+import { ResultadoDebito, ResultadoPago } from "./paginas/Resultado.tsx";
+import { ProveedorSesion, SoloConSesion } from "./sesion/Sesion.tsx";
+
+// GitHub Pages solo sirve la raíz, así que Mercado Pago y los correos vuelven a
+// "?retorno=…" y acá se traduce a una ruta interna. Todo lo demás que agregue
+// Mercado Pago a la dirección se descarta sin leerlo.
+const q = new URLSearchParams(location.search);
+const destino = { pago: `/resultado/${encodeURIComponent(q.get("id") ?? "")}`, suscripcion: "/debito", clave: "/nueva-clave", registro: "/" }[q.get("retorno") ?? ""];
+if (destino) {
+  const codigo = ["clave", "registro"].includes(q.get("retorno")!) ? q.get("code") : null; // lo canjea supabase-js
+  history.replaceState(null, "", `${location.pathname}${codigo ? `?code=${encodeURIComponent(codigo)}` : ""}#${destino}`);
+}
+
+createRoot(document.getElementById("raiz")!).render(<StrictMode>
+  {!configurada ? <main className="mx-auto max-w-md p-8"><h1 className="titulo text-3xl">Falta la configuración</h1>
+    <p className="mt-3">Definí VITE_SUPABASE_URL y VITE_SUPABASE_CLAVE_PUBLICA. Los pasos están en docs/PUESTA_EN_MARCHA.md.</p></main>
+    : <ProveedorSesion><HashRouter><Routes>
+      <Route path="/ingresar" element={<Ingresar />} />
+      <Route path="/registro" element={<Registro />} />
+      <Route path="/recuperar" element={<Recuperar />} />
+      <Route path="/nueva-clave" element={<NuevaClave />} />
+      <Route element={<SoloConSesion />}><Route element={<ConDatos />}><Route element={<Marco />}>
+        <Route element={<SoloAfiliados />}>
+          <Route index element={<Inicio />} />
+          <Route path="/categoria" element={<MiCategoria />} />
+          <Route path="/cuotas" element={<Cuotas />} />
+          <Route path="/cuotas/pagar" element={<Pagar />} />
+          <Route path="/resultado/:id" element={<ResultadoPago />} />
+          <Route path="/debito" element={<ResultadoDebito />} />
+        </Route>
+        <Route path="/admin" element={<SoloAdministradores />}>
+          <Route index element={<SeguimientoCuotas />} />
+          <Route path="solicitudes" element={<Con permiso={["solicitudes"]}><Solicitudes /></Con>} />
+          <Route path="categorias" element={<Con permiso={["categorias", "importes"]}><Categorias /></Con>} />
+          <Route path="reglas" element={<Con permiso={["reglas"]}><PanelReglas /></Con>} />
+          <Route path="cambios" element={<Con permiso={["cambios"]}><Cambios /></Con>} />
+          <Route path="permisos" element={<Con><PanelPermisos /></Con>} />
+          <Route path="afiliados/:id" element={<DetalleAfiliado />} />
+        </Route>
+      </Route></Route></Route>
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes></HashRouter></ProveedorSesion>}
+</StrictMode>);

@@ -1,0 +1,28 @@
+// Validaciones de lo que llega del navegador. Las reglas de negocio las decide la base.
+import { ErrorNegocio } from "./tipos.ts";
+
+export const uuid = (v: unknown) => {
+  if (typeof v !== "string" || !/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(v)) throw new ErrorNegocio("datos_invalidos", 400);
+  return v;
+};
+export const fecha = (v: unknown) => {
+  if (typeof v !== "string" || !/^20\d{2}-\d{2}-\d{2}$/.test(v)
+    || Number.isNaN(Date.parse(v)) || new Date(v).toISOString().slice(0, 10) !== v) throw new ErrorNegocio("fecha_invalida", 400);
+  return v;
+};
+export const entero = (v: unknown, desde: number, hasta: number) => {
+  const n = v === "" || v === null ? NaN : Number(v);
+  if (!Number.isInteger(n) || n < desde || n > hasta) throw new ErrorNegocio("numero_invalido", 400);
+  return n;
+};
+export const importe = (v: unknown) => {
+  const n = Math.round(Number(v) * 100) / 100;
+  if (!(n > 0 && n < 100_000_000)) throw new ErrorNegocio("importe_invalido", 400);
+  return n;
+};
+/** null quita la foto. Que el archivo exista y sea de esa persona lo verifica la base. */
+export const rutaFoto = (v: unknown) => {
+  if (v === null) return null;
+  if (typeof v !== "string" || !/^[0-9a-f-]{36}\/[0-9a-f-]{36}\.jpg$/.test(v)) throw new ErrorNegocio("foto_invalida", 400);
+  return v;
+};

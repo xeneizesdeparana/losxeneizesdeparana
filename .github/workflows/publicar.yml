@@ -1,0 +1,46 @@
+name: Publicar en GitHub Pages
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    # Datos públicos: viajan en la app y no dan permisos por sí solos. Una variable del
+    # repositorio con el mismo nombre los reemplaza.
+    env:
+      VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL || 'https://cgssfdzqynrzmdmmsxbd.supabase.co' }}
+      VITE_SUPABASE_CLAVE_PUBLICA: ${{ vars.VITE_SUPABASE_CLAVE_PUBLICA || 'sb_publishable_KVEnBPgOvakpfqRlxCP07w_R0V-JG7k' }}
+      VITE_NOMBRE_PENA: ${{ vars.VITE_NOMBRE_PENA || 'Los Xeneizes de Paraná' }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verificar la configuración pública
+        run: |
+          if [ -z "$VITE_SUPABASE_URL" ] || [ -z "$VITE_SUPABASE_CLAVE_PUBLICA" ]; then
+            echo "::error::Faltan variables del repositorio. Ver docs/PUESTA_EN_MARCHA.md"; exit 1
+          fi
+          case "$VITE_SUPABASE_CLAVE_PUBLICA" in sb_secret_*)
+            echo "::error::Esa es la clave secreta. Usá la publicable y rotá la secreta."; exit 1;; esac
+      - uses: actions/setup-node@v4
+        with: { node-version: 24, cache: npm }
+      - run: npm ci
+      - run: npm test
+      - id: config
+        uses: actions/configure-pages@v5
+      - run: npm run build
+        env:
+          BASE_PATH: ${{ steps.config.outputs.base_path }}/
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: dist }
+      - id: pages
+        uses: actions/deploy-pages@v4
