@@ -10,6 +10,7 @@ import { useAccion } from "../../datos/accion.ts";
 import { type FichaCompleta, leerFicha, leerReglas } from "../../datos/consultas.ts";
 import { useCuenta, usePuede } from "../../datos/Datos.tsx";
 import { actualizarAfiliado, agregarCuota, deshacerPago, editarCuota, quitarFicha, registrarPago } from "../../servicios/administracion.ts";
+import { supabase } from "../../servicios/supabase.ts";
 import type { Afiliado, Categoria, Cuota, EstadoAfiliado, Pago, Reglas } from "../../tipos.ts";
 
 type Datos = { ficha: FichaCompleta | null; categorias: Categoria[]; reglas: Reglas };
@@ -55,6 +56,31 @@ export function DetalleAfiliado() {
   </div>;
 }
 
+/** Avisa mientras se escribe si el número está libre. Igual, la base nunca acepta uno repetido. */
+function NumeroAfiliado({ a, disabled, alComprobar }: { a: Afiliado; disabled: boolean; alComprobar: (ocupado: boolean) => void }) {
+  const [texto, setTexto] = useState(String(a.numero_afiliado)), [aviso, setAviso] = useState(""), [ocupado, setOcupado] = useState(false);
+  useEffect(() => {
+    const n = Number(texto), valido = Number.isInteger(n) && n >= 1 && n <= 999_999;
+    const mostrar = (t: string, o = false) => { setAviso(t); setOcupado(o); alComprobar(o); };
+    if (n === a.numero_afiliado) return mostrar("");
+    if (!valido) return mostrar(texto ? "Tiene que ser un número entero entre 1 y 999999." : "");
+    let vigente = true;
+    mostrar("Comprobando si está libre…");
+    const espera = setTimeout(async () => {
+      const { data, error } = await supabase.from("afiliados").select("nombre, apellido").eq("numero_afiliado", n).neq("id", a.id).maybeSingle();
+      if (!vigente) return;
+      if (error) mostrar("No pudimos comprobarlo ahora. Se revisa al guardar.");
+      else if (data) mostrar(`El ${numeroSocio(n)} ya es de ${data.nombre} ${data.apellido}.`, true);
+      else mostrar(`El ${numeroSocio(n)} está libre.`);
+    }, 350);
+    return () => { vigente = false; clearTimeout(espera); };
+  }, [texto, a.id, a.numero_afiliado, alComprobar]);
+  return <div className="grid content-start gap-1.5">
+    <Campo etiqueta="Número de afiliado" name="numero" type="number" inputMode="numeric" min="1" max="999999" value={texto} onChange={(e) => setTexto(e.target.value)} required disabled={disabled} aria-invalid={ocupado} />
+    <p role="status" className={`text-sm ${ocupado ? "font-semibold text-rojo" : ""}`}>{aviso}</p>
+  </div>;
+}
+
 function Resumen({ a, general }: { a: Afiliado; general: number }) {
   return <dl className="ficha"><div><dt>Categoría</dt><dd>{a.categorias.nombre}</dd><dd className="chica">{pesos(a.categorias.importe_mensual)} por mes</dd></div>
     <div><dt>Estado</dt><dd>{{ activo: "Activo", suspendido: "Suspendido", baja: "Dado de baja" }[a.estado]}</dd></div>
@@ -80,7 +106,7 @@ function Edicion({ datos: { ficha, categorias, reglas }, alGuardar }: { datos: D
   const { afiliado: a, suscripcion } = ficha!;
   const [estado, setEstado] = useState<EstadoAfiliado>(a.estado), [cambio, setCambio] = useState(false);
   const { ocupado, error, hacer } = useAccion();
-  const [pendiente, setPendiente] = useState(false), puede = usePuede();
+  const [pendiente, setPendiente] = useState(false), [numeroOcupado, setNumeroOcupado] = useState(false), puede = usePuede();
   const datos = puede("fichas"), dia = puede("vencimientos");
   function guardar(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -98,7 +124,7 @@ function Edicion({ datos: { ficha, categorias, reglas }, alGuardar }: { datos: D
       <Campo etiqueta="Nombre" name="nombre" defaultValue={a.nombre} maxLength={80} required disabled={!datos} />
       <Campo etiqueta="Apellido" name="apellido" defaultValue={a.apellido} maxLength={80} required disabled={!datos} />
       <Campo etiqueta="Correo de contacto" name="email" type="email" defaultValue={a.email} required disabled={!datos} ayuda="No cambia el correo con el que ingresa a la app." />
-      <Campo etiqueta="Número de afiliado" name="numero" type="number" inputMode="numeric" min="1" max="999999" defaultValue={a.numero_afiliado} required disabled={!datos} />
+      <NumeroAfiliado a={a} disabled={!datos} alComprobar={setNumeroOcupado} />
       <Selector etiqueta="Categoría" name="categoria" defaultValue={a.categoria_id} disabled={!datos}>
         {categorias.filter((c) => c.activa || c.id === a.categoria_id).map((c) => <option key={c.id} value={c.id}>{c.nombre}, {pesos(c.importe_mensual)}</option>)}</Selector>
       <Selector etiqueta="Estado" disabled={!datos} value={estado} onChange={(e) => setEstado(e.target.value as EstadoAfiliado)}>
@@ -112,7 +138,7 @@ function Edicion({ datos: { ficha, categorias, reglas }, alGuardar }: { datos: D
       : <>La categoría que elijas acá vale desde ahora y para las próximas cuotas. Las ya emitidas se editan una por una más abajo.{suscripcion && " El día en que Mercado Pago cobra el débito no cambia."}</>}</p>}
     {error && <Aviso>{error}</Aviso>}
     {pendiente && <Aviso>Guardamos el cambio, pero Mercado Pago no respondió. El débito se ajusta solo en la próxima tarea diaria.</Aviso>}
-    <Boton type="submit" ocupado={ocupado} disabled={!cambio} className="justify-self-start">Guardar cambios</Boton>
+    <Boton type="submit" ocupado={ocupado} disabled={!cambio || numeroOcupado} className="justify-self-start">Guardar cambios</Boton>
   </form>;
 }
 
