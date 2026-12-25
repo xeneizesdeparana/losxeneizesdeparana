@@ -6,8 +6,8 @@ Documentación oficial consultada el 24/12/2026.
 |---|---|---|
 | Producto | Checkout Pro | Suscripciones sin plan, pago pendiente |
 | API | `POST /v1/orders` | `POST /preapproval` |
-| Credenciales de prueba | Las de **prueba** de tu aplicación | No existen: se usan las de **producción** de una aplicación creada en una **cuenta de prueba vendedora** |
-| Webhook | `…/mp-webhook?app=checkout` | `…/mp-webhook?app=suscripciones` |
+| Permiso | El de la cuenta conectada desde el panel (OAuth) | El mismo |
+| Webhook | `…/mp-webhook` | El mismo |
 | Eventos | Order (Mercado Pago) | Planes y suscripciones; Pagos |
 
 Fuentes:
@@ -17,6 +17,17 @@ Fuentes:
 [suscripción pendiente](https://www.mercadopago.com.ar/developers/es/docs/subscriptions/integration-configuration/subscription-no-associated-plan/pending-payments),
 [gestión de suscripciones](https://www.mercadopago.com.ar/developers/es/docs/subscriptions/subscription-management),
 [prueba de suscripciones](https://www.mercadopago.com.ar/developers/es/docs/subscriptions/integration-test/payment-approval).
+
+## Conexión de la cuenta que cobra
+
+- [OAuth](https://www.mercadopago.com.ar/developers/es/docs/security/oauth/creation): la persona autoriza en Mercado Pago y vuelve a `conexion-mp-retorno`, que cambia el código por los permisos.
+- Los permisos se guardan en `conexion_mp`, cifrados con una llave que sale de `MP_CLIENT_SECRET`. Si se cambia ese secreto, hay que volver a conectar.
+- Duran 180 días. Se renuevan solos cuando faltan 30, al cobrar o con la tarea diaria.
+- Dejan de servir si se cambia la contraseña de la cuenta o se quita la autorización. El panel lo avisa.
+- No se puede cambiar de cuenta ni desconectar con débitos activos o pagos en curso.
+- La API no permite que la app anule la autorización: después de desconectar, conviene quitarla también desde la cuenta de Mercado Pago.
+
+**A comprobar con cuentas de prueba antes de cobrar**, porque la documentación no lo dice: que una misma aplicación sirva para las dos modalidades con permisos OAuth, y que los avisos de la cuenta conectada lleguen al webhook de la aplicación. Si un aviso no llega, el pago se actualiza al volver a la app o con la tarea diaria.
 
 ## Depende de tu cuenta
 

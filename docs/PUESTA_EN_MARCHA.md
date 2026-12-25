@@ -25,16 +25,21 @@ El proyecto de pruebas `xeneizesdeparana` ya tiene las tablas, las categorías f
 
 El resto se maneja desde el panel: categorías e importes, vencimientos, reglas, número de cada afiliado y quiénes más administran.
 
-## 3. Mercado Pago: pago manual
+## 3. Mercado Pago: registrar la app
 
-1. En [Tus integraciones](https://www.mercadopago.com.ar/developers/panel/app), abrí tu aplicación y ubicá el Access Token **de prueba**.
-2. En Webhooks, **modo de prueba**, cargá `https://REFERENCIA.supabase.co/functions/v1/mp-webhook?app=checkout`, marcá **Order (Mercado Pago)** y guardá. Ahí aparece la clave secreta.
+Lo hace una sola vez quien desarrolla o administra la app, con su propia cuenta. **Esa cuenta no cobra nada**: solo identifica a la app ante Mercado Pago.
 
-## 4. Mercado Pago: suscripciones
+1. En [Tus integraciones](https://www.mercadopago.com.ar/developers/panel/app), abrí la aplicación (o creá una).
+2. En sus datos, en **URLs de redireccionamiento**, cargá exactamente `https://REFERENCIA.supabase.co/functions/v1/conexion-mp-retorno`. Dejá PKCE desactivado.
+3. En Webhooks, **modo productivo**, cargá `https://REFERENCIA.supabase.co/functions/v1/mp-webhook` y marcá Order (Mercado Pago), Pagos, Planes y suscripciones y Vinculación de aplicaciones. Ahí aparece la clave secreta.
+4. En las credenciales de producción, ubicá el **Client ID** y el **Client Secret**.
 
-1. En la aplicación, creá dos **cuentas de prueba** de Argentina: vendedora y compradora.
-2. En una ventana de incógnito ingresá con la **vendedora**, creá una aplicación de Suscripciones y ubicá su Access Token **de producción**. Es de una cuenta de prueba: no mueve dinero real.
-3. En sus Webhooks, **modo productivo**, cargá `https://REFERENCIA.supabase.co/functions/v1/mp-webhook?app=suscripciones`, marcá Planes y suscripciones y Pagos, y guardá. Ahí aparece la clave secreta.
+## 4. Mercado Pago: conectar la cuenta que cobra
+
+1. En Administrar, Permisos, habilitá el bloque **Mercado Pago** a quien lleva el dinero.
+2. Esa persona entra en Administrar, Mercado Pago, toca **Conectar** y autoriza en la página de Mercado Pago. Nadie le pasa su correo ni su contraseña a nadie.
+
+Para probar sin dinero real, conectá primero una **cuenta de prueba vendedora** (se crean en la aplicación) y pagá con una compradora.
 
 ## 5. Secretos y funciones
 
@@ -42,10 +47,9 @@ El resto se maneja desde el panel: categorías e importes, vencimientos, reglas,
 
    | Nombre | Valor |
    |---|---|
-   | `MP_CHECKOUT_ACCESS_TOKEN` | Access Token del paso 3 |
-   | `MP_CHECKOUT_WEBHOOK_SECRET` | Clave secreta del webhook del paso 3 |
-   | `MP_SUSCRIPCIONES_ACCESS_TOKEN` | Access Token del paso 4 |
-   | `MP_SUSCRIPCIONES_WEBHOOK_SECRET` | Clave secreta del webhook del paso 4 |
+   | `MP_CLIENT_ID` | Client ID del paso 3 |
+   | `MP_CLIENT_SECRET` | Client Secret del paso 3 |
+   | `MP_WEBHOOK_SECRET` | Clave secreta del webhook del paso 3 |
    | `APP_URL` | `https://USUARIO.github.io/REPOSITORIO/`, con la barra final |
    | `ORIGENES_EXTRA` | `http://localhost:5173` (solo en pruebas) |
    | `CRON_SECRET` | Un texto largo al azar, inventado por vos |

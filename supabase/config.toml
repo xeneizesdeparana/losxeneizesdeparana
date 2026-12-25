@@ -24,3 +24,8 @@ verify_jwt = false
 verify_jwt = false
 [functions.mantenimiento]
 verify_jwt = false
+
+[functions.conexion-mp]
+verify_jwt = false
+[functions.conexion-mp-retorno]
+verify_jwt = false

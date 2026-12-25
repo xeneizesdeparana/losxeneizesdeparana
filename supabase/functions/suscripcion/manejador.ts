@@ -23,6 +23,7 @@ export async function suscripcion(ctx: ContextoUsuario, cuerpo: Record<string, u
 
 async function crear(ctx: ContextoUsuario, email: string) {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 128) throw new ErrorNegocio("email_invalido", 400);
+  await ctx.conexion.exigir();
   const preparar = () => ctx.rpc<Preparada>("preparar_suscripcion", { p_user: ctx.usuarioId, p_email: email });
 
   let s = await preparar();

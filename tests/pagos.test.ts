@@ -21,10 +21,10 @@ async function adherir() {
   const { url } = await suscripcion(a.ctx, { accion: "crear", email: "pagador@ejemplo.test" }) as { url: string };
   const id = subDe(url);
   e.mp.autorizar(id);
-  await e.notificar(a.ctx, "suscripciones", "subscription_preapproval", id);
+  await e.notificar(a.ctx, "subscription_preapproval", id);
   return id;
 }
-const cobro = (id: string) => e.notificar(a.ctx, "suscripciones", "subscription_authorized_payment", id);
+const cobro = (id: string) => e.notificar(a.ctx, "subscription_authorized_payment", id);
 const estados = async () => (await e.cuotas(a.id)).map((c) => c.estado);
 const sus = async () => (await e.filas("select * from suscripciones where afiliado_id=$1 order by fecha_alta desc, estado", [a.id]));
 
@@ -38,7 +38,7 @@ describe("pago manual", () => {
     expect(await estadoPago(a.ctx, { pago_id: p.pago, status: "approved" })).toMatchObject({ estado: "creado" });
     expect(["pendiente", "vencida"]).toContain((await estados())[0]);
     e.mp.orden(p.orden, "processed", "accredited");
-    expect((await e.notificar(a.ctx, "checkout", "order", p.orden)).status).toBe(200);
+    expect((await e.notificar(a.ctx, "order", p.orden)).status).toBe(200);
     expect(await estados()).toEqual(["pagada"]);
     await expect(pagoManual(a.ctx, { cuota_id: p.cuota })).rejects.toThrow("cuota_pagada");
   });
@@ -46,18 +46,18 @@ describe("pago manual", () => {
     const p = await pagar();
     expect((await pagar()).orden).toBe(p.orden);
     e.mp.orden(p.orden, "processing", "in_process");
-    await e.notificar(a.ctx, "checkout", "order", p.orden);
+    await e.notificar(a.ctx, "order", p.orden);
     expect(await estados()).toEqual(["en_proceso"]);
     await expect(pagar()).rejects.toThrow("pago_en_proceso");
     e.mp.orden(p.orden, "failed", "rejected_by_issuer");
-    await e.notificar(a.ctx, "checkout", "order", p.orden);
+    await e.notificar(a.ctx, "order", p.orden);
     expect((await estados())[0]).not.toBe("en_proceso");
     expect((await pagar()).orden).not.toBe(p.orden);
   });
   it("cambia de medio cancelando la orden anterior", async () => {
     const p = await pagar();
     e.mp.orden(p.orden, "action_required", "waiting_payment");
-    await e.notificar(a.ctx, "checkout", "order", p.orden);
+    await e.notificar(a.ctx, "order", p.orden);
     const r = await pagoManual(a.ctx, { cuota_id: p.cuota, reiniciar: true });
     expect(ordenDe(r.url)).not.toBe(p.orden);
     expect(e.mp.ordenes.get(p.orden).status).toBe("canceled");
@@ -78,51 +78,51 @@ describe("pago manual", () => {
   it("no acredita un importe distinto", async () => {
     const p = await pagar();
     e.mp.orden(p.orden, "processed", "accredited", { total_amount: "1.00", total_paid_amount: "1.00" });
-    await e.notificar(a.ctx, "checkout", "order", p.orden);
+    await e.notificar(a.ctx, "order", p.orden);
     expect((await estados())[0]).not.toBe("pagada");
     expect(await e.incidencias()).toContainEqual({ tipo: "importe_no_coincide", recurso_id: p.orden });
   });
   it("una devolución deja la cuota impaga", async () => {
     const p = await pagar();
     e.mp.orden(p.orden, "processed", "accredited");
-    await e.notificar(a.ctx, "checkout", "order", p.orden);
+    await e.notificar(a.ctx, "order", p.orden);
     e.mp.orden(p.orden, "refunded", "refunded");
-    await e.notificar(a.ctx, "checkout", "order", p.orden);
+    await e.notificar(a.ctx, "order", p.orden);
     expect((await estados())[0]).not.toBe("pagada");
   });
 });
 
 describe("webhooks", () => {
-  it("rechaza firmas inválidas, de otra app o de otro recurso", async () => {
+  it("rechaza firmas inválidas o de otro recurso", async () => {
     const p = await pagar();
     e.mp.orden(p.orden, "processed", "accredited");
-    expect((await e.notificar(a.ctx, "checkout", "order", p.orden, { secreto: "otra" })).status).toBe(401);
-    expect((await e.notificar(a.ctx, "checkout", "order", p.orden, { idFirmado: "ORDTST1" })).status).toBe(401);
+    expect((await e.notificar(a.ctx, "order", p.orden, { secreto: "otra" })).status).toBe(401);
+    expect((await e.notificar(a.ctx, "order", p.orden, { idFirmado: "ORDTST1" })).status).toBe(401);
     expect((await estados())[0]).not.toBe("pagada");
   });
   it("no procesa dos veces el mismo aviso", async () => {
     const p = await pagar();
     e.mp.orden(p.orden, "processed", "accredited");
-    await e.notificar(a.ctx, "checkout", "order", p.orden, { avisoId: "repetido" });
+    await e.notificar(a.ctx, "order", p.orden, { avisoId: "repetido" });
     const antes = e.mp.pedidos.length;
-    expect(await (await e.notificar(a.ctx, "checkout", "order", p.orden, { avisoId: "repetido" })).text()).toBe("ya procesado");
+    expect(await (await e.notificar(a.ctx, "order", p.orden, { avisoId: "repetido" })).text()).toBe("ya procesado");
     expect(e.mp.pedidos.length).toBe(antes);
   });
   it("ante una falla responde 500 y el reintento se procesa", async () => {
     const p = await pagar();
     e.mp.orden(p.orden, "processed", "accredited");
     e.mp.falla = { ruta: /GET/, estado: 503 };
-    expect((await e.notificar(a.ctx, "checkout", "order", p.orden, { avisoId: "falla" })).status).toBe(500);
-    expect((await e.notificar(a.ctx, "checkout", "order", p.orden, { avisoId: "falla" })).status).toBe(200);
+    expect((await e.notificar(a.ctx, "order", p.orden, { avisoId: "falla" })).status).toBe(500);
+    expect((await e.notificar(a.ctx, "order", p.orden, { avisoId: "falla" })).status).toBe(200);
     expect(await estados()).toEqual(["pagada"]);
   });
   it("un estado viejo que llega tarde no pisa al nuevo", async () => {
     const p = await pagar();
     const vieja = { ...e.mp.ordenes.get(p.orden), status: "processing", status_detail: "in_process" };
     e.mp.orden(p.orden, "processed", "accredited");
-    await e.notificar(a.ctx, "checkout", "order", p.orden);
+    await e.notificar(a.ctx, "order", p.orden);
     e.mp.ordenes.set(p.orden, vieja);
-    await e.notificar(a.ctx, "checkout", "order", p.orden);
+    await e.notificar(a.ctx, "order", p.orden);
     expect(await estados()).toEqual(["pagada"]);
   });
 });
@@ -154,7 +154,7 @@ describe("suscripción", () => {
     expect((await e.pagos(a.id))[0]).toMatchObject({ estado: "rechazado", reintentara: true });
     const p = await pagar();
     e.mp.orden(p.orden, "processed", "accredited");
-    await e.notificar(a.ctx, "checkout", "order", p.orden);
+    await e.notificar(a.ctx, "order", p.orden);
     expect(await estados()).toEqual(["pagada"]);
     e.mp.cobrar(id, "approved", { cobro: c });
     await cobro(c);
@@ -178,7 +178,7 @@ describe("suscripción", () => {
   it("si el mes ya está pago, el primer débito arranca el mes siguiente", async () => {
     const p = await pagar();
     e.mp.orden(p.orden, "processed", "accredited");
-    await e.notificar(a.ctx, "checkout", "order", p.orden);
+    await e.notificar(a.ctx, "order", p.orden);
     const id = await adherir();
     const inicio = new Date(e.mp.suscripciones.get(id).auto_recurring.start_date);
     expect(inicio.getTime()).toBeGreaterThan(Date.now());
@@ -217,12 +217,12 @@ describe("suscripción", () => {
     await cobro(c);
     const pagoId = String(e.mp.cobros.get(c).payment.id);
     Object.assign(e.mp.pagos.get(pagoId), { status: "charged_back", date_last_updated: e.mp.ahora() });
-    await e.notificar(a.ctx, "suscripciones", "payment", pagoId);
+    await e.notificar(a.ctx, "payment", pagoId);
     expect((await estados())[0]).not.toBe("pagada");
     Object.assign(e.mp.suscripciones.get(id), { status: "paused", last_modified: e.mp.ahora() });
-    await e.notificar(a.ctx, "suscripciones", "subscription_preapproval", id);
+    await e.notificar(a.ctx, "subscription_preapproval", id);
     expect((await sus())[0].estado).toBe("pausada");
-    expect((await e.notificar(a.ctx, "suscripciones", "payment", "999999")).status).toBe(200);
+    expect((await e.notificar(a.ctx, "payment", "999999")).status).toBe(200);
   });
   it("un cambio de categoría ajusta la misma suscripción y conserva los importes históricos", async () => {
     const id = await adherir();

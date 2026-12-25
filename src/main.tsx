@@ -10,6 +10,7 @@ import { Ingresar, NuevaClave, Recuperar, Registro } from "./paginas/Acceso.tsx"
 import { Cambios } from "./paginas/admin/Cambios.tsx";
 import { Categorias } from "./paginas/admin/Categorias.tsx";
 import { DetalleAfiliado } from "./paginas/admin/DetalleAfiliado.tsx";
+import { PanelMercadoPago } from "./paginas/admin/MercadoPago.tsx";
 import { PanelPermisos } from "./paginas/admin/Permisos.tsx";
 import { PanelReglas } from "./paginas/admin/PanelReglas.tsx";
 import { SeguimientoCuotas } from "./paginas/admin/SeguimientoCuotas.tsx";
@@ -25,7 +26,7 @@ import { ProveedorSesion, SoloConSesion } from "./sesion/Sesion.tsx";
 // "?retorno=…" y acá se traduce a una ruta interna. Todo lo demás que agregue
 // Mercado Pago a la dirección se descarta sin leerlo.
 const q = new URLSearchParams(location.search);
-const destino = { pago: `/resultado/${encodeURIComponent(q.get("id") ?? "")}`, suscripcion: "/debito", clave: "/nueva-clave", registro: "/" }[q.get("retorno") ?? ""];
+const destino = { pago: `/resultado/${encodeURIComponent(q.get("id") ?? "")}`, suscripcion: "/debito", clave: "/nueva-clave", registro: "/", mercadopago: `/admin/mercado-pago?r=${encodeURIComponent(q.get("r") ?? "")}` }[q.get("retorno") ?? ""];
 if (destino) {
   const codigo = ["clave", "registro"].includes(q.get("retorno")!) ? q.get("code") : null; // lo canjea supabase-js
   history.replaceState(null, "", `${location.pathname}${codigo ? `?code=${encodeURIComponent(codigo)}` : ""}#${destino}`);
@@ -52,6 +53,7 @@ createRoot(document.getElementById("raiz")!).render(<StrictMode>
           <Route index element={<SeguimientoCuotas />} />
           <Route path="solicitudes" element={<Con permiso={["solicitudes"]}><Solicitudes /></Con>} />
           <Route path="categorias" element={<Con permiso={["categorias", "importes"]}><Categorias /></Con>} />
+          <Route path="mercado-pago" element={<Con permiso={["mercado_pago"]}><PanelMercadoPago /></Con>} />
           <Route path="reglas" element={<Con permiso={["reglas"]}><PanelReglas /></Con>} />
           <Route path="cambios" element={<Con permiso={["cambios"]}><Cambios /></Con>} />
           <Route path="permisos" element={<Con><PanelPermisos /></Con>} />

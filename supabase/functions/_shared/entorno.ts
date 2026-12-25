@@ -1,5 +1,6 @@
 // Lo único que toca Deno, los secretos y supabase-js. El resto se puede probar aparte.
 import { createClient } from "npm:@supabase/supabase-js@2.121.0";
+import { Conexion } from "./conexion.ts";
 import { MercadoPago } from "./mercadopago.ts";
 import { type Contexto, type ContextoUsuario, ErrorNegocio, type Rpc } from "./tipos.ts";
 
@@ -28,11 +29,24 @@ const rpc: Rpc = async <T>(funcion: string, parametros?: Record<string, unknown>
   return data as T;
 };
 
+export const mpConfigurado = () => Boolean(Deno.env.get("MP_CLIENT_ID") && Deno.env.get("MP_CLIENT_SECRET"));
+
+export const conexion = () => new Conexion({
+  rpc,
+  clientId: () => secreto("MP_CLIENT_ID"),
+  clientSecret: () => secreto("MP_CLIENT_SECRET"),
+  retorno: () => `${secreto("SUPABASE_URL")}/functions/v1/conexion-mp-retorno`,
+});
+
 export function contexto(): Contexto {
+  // Una sola aplicación y una sola cuenta conectada para los dos productos.
+  const con = conexion();
+  const mp = new MercadoPago(con.token, undefined, undefined, con.rechazada);
   return {
     rpc,
-    checkout: new MercadoPago(() => secreto("MP_CHECKOUT_ACCESS_TOKEN")),
-    suscripciones: new MercadoPago(() => secreto("MP_SUSCRIPCIONES_ACCESS_TOKEN")),
+    conexion: con,
+    checkout: mp,
+    suscripciones: mp,
     appUrl: secreto("APP_URL").replace(/\/*$/, "/"),
   };
 }

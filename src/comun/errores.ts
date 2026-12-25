@@ -44,6 +44,10 @@ const TEXTOS: Record<string, string> = {
   ficha_con_movimientos: "Esta ficha tiene pagos o débitos registrados, así que no se puede quitar. Podés darla de baja.",
   foto_invalida: "No pudimos usar esa foto. Probá con otra.",
   foto_no_subida: "No pudimos subir la foto. Revisá tu conexión e intentá de nuevo.",
+  cobro_no_conectado: "Por ahora no se puede pagar por la app. Consultá con la administración otras formas de pago.",
+  mp_sin_configurar: "Falta que la administración general registre la app en Mercado Pago.",
+  debitos_activos: "Hay afiliados con débito automático en esta cuenta. Primero tienen que darlo de baja, porque si no se les seguiría cobrando sin que la app lo vea.",
+  cobros_abiertos: "Hay pagos en curso en esta cuenta. Esperá a que terminen y volvé a intentar.",
   pago_inexistente: "No encontramos ese pago en tu cuenta.",
 };
 export class ErrorApp extends Error {

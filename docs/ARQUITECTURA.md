@@ -64,9 +64,11 @@ El service worker guarda solo archivos de la app. Cuotas, pagos y datos personal
 ## Permisos de la administración
 
 - `hacer_administrador('correo')` crea la **administración general**: puede todo, da los permisos y no se puede quitar desde el panel. No necesita ficha ni número de afiliado.
-- El resto se suma desde Administrar, Permisos. Siempre ven afiliados, fichas, cuotas, pagos y deudas; lo que pueden cambiar depende de sus bloques (`administradores.permisos`): `pagos`, `vencimientos`, `cuotas`, `importes`, `categorias`, `fichas`, `solicitudes`, `reglas`, `cambios`. Cada función SQL lo exige con `exigir_permiso`; la pantalla solo oculta lo que no corresponde.
+- El resto se suma desde Administrar, Permisos. Siempre ven afiliados, fichas, cuotas, pagos y deudas; lo que pueden cambiar depende de sus bloques (`administradores.permisos`): `pagos`, `vencimientos`, `cuotas`, `importes`, `categorias`, `fichas`, `solicitudes`, `reglas`, `cambios`, `mercado_pago`. Cada función SQL lo exige con `exigir_permiso`; la pantalla solo oculta lo que no corresponde.
 - Para un bloque nuevo: sumarlo a la restricción de `administradores.permisos` (migración) y a `src/comun/permisos.ts`.
 - `categorias.cobro_activo`: apagado, no se emiten cuotas ni se inician débitos de esa categoría. Los débitos ya autorizados siguen. Al activarlo se emite la cuota del mes en curso.
+- `mercado_pago`: conectar la cuenta que cobra. La general lo habilita, ve el estado y puede desconectar, pero no conecta.
+- `cambios.de_general`: lo que hace la administración general lo ve solo ella, aunque otra persona tenga el historial.
 
 ## Foto de perfil
 

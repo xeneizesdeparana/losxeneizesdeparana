@@ -11,7 +11,7 @@ const CAMPO: Record<string, string> = {
   dia_vencimiento: "Día de vencimiento", fecha_alta: "Fecha de alta", estado: "Estado", descripcion: "Descripción", importe_mensual: "Importe mensual",
   beneficios: "Beneficios", activa: "Disponible para elegir", dias_primera_cuota: "Días para la primera cuota", alta_cobra_hasta_dia: "Cobra el mes de alta hasta el día",
   cambio_permitido: "Los afiliados cambian de categoría", cambio_desde: "Cambios desde el día", cambio_hasta: "Cambios hasta el día", cambio_rige: "El cambio rige",
-  importe: "Importe", foto: "Foto", cobro_activo: "Cobro activado", permisos: "Permisos", fecha_vencimiento: "Vencimiento", anulada: "Anulada", medio: "Medio", fecha: "Fecha",
+  importe: "Importe", foto: "Foto", cuenta_mp: "Cuenta", cobro_activo: "Cobro activado", permisos: "Permisos", fecha_vencimiento: "Vencimiento", anulada: "Anulada", medio: "Medio", fecha: "Fecha",
 };
 const VACIO: Record<string, string> = { foto: "sin foto", categoria_proxima_id: "ninguna", dia_vencimiento: "el general", alta_cobra_hasta_dia: "siempre" };
 const mes = (s: string) => { const [m, a] = s.split("/").map(Number); return periodo(m, a); };
@@ -33,6 +33,8 @@ function titulo(c: Cambio) {
     case "administrador_permisos": return `Permisos de ${c.sujeto}`;
     case "categoria_baja": return `Categoría eliminada: ${c.sujeto}`;
     case "ficha_quitada": return `Ficha quitada: ${c.sujeto}`;
+    case "mercado_pago_conectado": return "Mercado Pago conectado";
+    case "mercado_pago_desconectado": return "Mercado Pago desconectado";
     case "administrador_baja": return `Dejó de administrar: ${c.sujeto}`;
     default: return "Cambio";
   }

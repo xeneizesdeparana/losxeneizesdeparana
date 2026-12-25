@@ -17,6 +17,8 @@ export async function pagoManual(ctx: ContextoUsuario, cuerpo: Record<string, un
   const cuota = String(cuerpo.cuota_id ?? "");
   if (!UUID.test(cuota)) throw new ErrorNegocio("cuota_inexistente", 400);
 
+  await ctx.conexion.exigir();
+
   const preparar = (reiniciar: boolean) =>
     ctx.rpc<Preparado>("preparar_pago_manual", { p_user: ctx.usuarioId, p_cuota: cuota, p_reiniciar: reiniciar });
 

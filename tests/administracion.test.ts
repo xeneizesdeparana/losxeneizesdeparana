@@ -83,7 +83,7 @@ describe("administración", () => {
     const { url } = await suscripcion(a.ctx, { accion: "crear", email: "p@ejemplo.test" }) as { url: string };
     const id = new URL(url).searchParams.get("preapproval_id")!;
     e.mp.autorizar(id);
-    await e.notificar(a.ctx, "suscripciones", "subscription_preapproval", id);
+    await e.notificar(a.ctx, "subscription_preapproval", id);
     await administracion(admin.ctx, { accion: "actualizar", afiliado_id: a.id, categoria_id: cat["Categoría 3"], estado: "activo" });
     expect((await e.cuotas(a.id))[0].importe).toBe(5000);
     e.mp.falla = { ruta: /preapproval/, estado: 500 };

@@ -61,17 +61,19 @@ export class ErrorMercadoPago extends Error {
 
 export class MercadoPago {
   constructor(
-    /** Como función, el secreto se lee recién al usarlo: administrar socios no depende de Mercado Pago. */
-    private token: string | (() => string),
+    /** Como función, el permiso se lee recién al usarlo: administrar socios no depende de Mercado Pago. */
+    private token: string | (() => Promise<string>),
     private buscar: typeof fetch = (...a) => fetch(...a),
     private base = "https://api.mercadopago.com",
+    /** Se avisa cuando Mercado Pago ya no acepta el permiso. */
+    private alRechazar: () => Promise<void> = async () => {},
   ) {}
 
   private async pedir<T>(metodo: string, ruta: string, cuerpo?: unknown, idempotencia?: string): Promise<T> {
     const r = await this.buscar(this.base + ruta, {
       method: metodo,
       headers: {
-        Authorization: `Bearer ${typeof this.token === "function" ? this.token() : this.token}`,
+        Authorization: `Bearer ${typeof this.token === "function" ? await this.token() : this.token}`,
         "Content-Type": "application/json",
         ...(idempotencia ? { "X-Idempotency-Key": idempotencia } : {}),
       },
@@ -85,6 +87,7 @@ export class MercadoPago {
       datos = texto ? JSON.parse(texto) : {};
     } catch { /* respuesta que no es JSON */ }
     if (!r.ok) {
+      if (r.status === 401) await this.alRechazar();
       const detalle = datos.errors?.[0]?.code ?? datos.message ?? datos.error ?? "sin detalle";
       throw new ErrorMercadoPago(r.status, String(detalle).slice(0, 200));
     }

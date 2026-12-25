@@ -100,7 +100,7 @@ describe("cambio de categoría por el afiliado", () => {
     const { url } = await suscripcion(a.ctx, { accion: "crear", email: "p@ejemplo.test" }) as { url: string };
     const id = new URL(url).searchParams.get("preapproval_id")!;
     e.mp.autorizar(id);
-    await e.notificar(a.ctx, "suscripciones", "subscription_preapproval", id);
+    await e.notificar(a.ctx, "subscription_preapproval", id);
     expect(await cambiar(a, "Categoría 3")).toEqual({ debito_ajustado: true });
     expect(e.mp.suscripciones.get(id).auto_recurring.transaction_amount).toBe(12000);
   });

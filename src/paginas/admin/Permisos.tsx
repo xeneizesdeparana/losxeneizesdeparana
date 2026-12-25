@@ -29,9 +29,9 @@ export function PanelPermisos() {
     {lista && <div className="grid gap-6">
       {lista.map((p) => p.general
         ? <section key={p.user_id} className="hoja"><div><h2 className="titulo text-xl">{p.nombre}</h2><p className="wrap-anywhere">{p.email}</p></div>
-          <p><strong>Administración general:</strong> puede todo y es la única que da permisos.</p></section>
+          <p><strong>Administración general:</strong> puede todo, es la única que da permisos y sus movimientos no los ve nadie más. La cuenta de Mercado Pago la conecta quien tenga ese bloque.</p></section>
         : <Limitado key={`${p.user_id}${p.permisos}`} p={p} leer={leer} />)}
-      <Nuevo leer={leer} />
+      <Nuevo key={lista.length} leer={leer} iniciales={lista.some((p) => p.permisos.includes("mercado_pago")) ? PERMISOS_INICIALES : [...PERMISOS_INICIALES, "mercado_pago"]} />
     </div>}
   </div>;
 }
@@ -57,13 +57,13 @@ function Limitado({ p, leer }: { p: Persona; leer: () => Promise<void> }) {
   </section>;
 }
 
-function Nuevo({ leer }: { leer: () => Promise<void> }) {
-  const [elegidos, setElegidos] = useState<Permiso[]>(PERMISOS_INICIALES);
+function Nuevo({ leer, iniciales }: { leer: () => Promise<void>; iniciales: Permiso[] }) {
+  const [elegidos, setElegidos] = useState<Permiso[]>(iniciales);
   const { ocupado, error, listo, hacer } = useAccion();
   function sumar(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const f = e.currentTarget;
-    hacer(async () => { await nombrarAdministrador(String(new FormData(f).get("email")), elegidos); f.reset(); setElegidos(PERMISOS_INICIALES); await leer(); }, "Listo, ya puede entrar al panel.");
+    hacer(async () => { await nombrarAdministrador(String(new FormData(f).get("email")), elegidos); f.reset(); await leer(); }, "Listo, ya puede entrar al panel.");
   }
   return <form onSubmit={sumar} className="hoja hoja-borde"><h2 className="titulo text-2xl">Sumar a alguien</h2>
     <Campo etiqueta="Correo" name="email" type="email" required ayuda="Primero tiene que registrarse en la app y confirmar su correo." />

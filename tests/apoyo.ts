@@ -8,7 +8,7 @@ import { MercadoPago } from "../supabase/functions/_shared/mercadopago.ts";
 import { type ContextoUsuario, ErrorNegocio, type Rpc } from "../supabase/functions/_shared/tipos.ts";
 import { webhook } from "../supabase/functions/mp-webhook/manejador.ts";
 
-const SECRETOS = { checkout: "clave-checkout", suscripciones: "clave-suscripciones" };
+const FIRMA = "clave-webhook";
 
 export async function crearEntorno() {
   const db = new PGlite();
@@ -47,6 +47,7 @@ export async function crearEntorno() {
   };
 
   const mp = new MercadoPagoDoble();
+  const conexion = { exigir: async () => {}, comprobar: async () => true };
   const cliente = new MercadoPago("token-de-prueba", mp.fetch);
 
   async function afiliado(categoria = "Categoría 1", alta?: string) {
@@ -57,7 +58,7 @@ export async function crearEntorno() {
       p_user: u.rows[0].id, p_nombre: "Ana", p_apellido: "Prueba", p_email: email, p_categoria: c.rows[0].id,
       p_fecha_alta: alta ?? (await db.query<{ h: string }>("select hoy_argentina()::text as h")).rows[0].h,
     });
-    const ctx: ContextoUsuario = { rpc, checkout: cliente, suscripciones: cliente, appUrl: "https://pena.test/app/", usuarioId: u.rows[0].id };
+    const ctx: ContextoUsuario = { rpc, conexion, checkout: cliente, suscripciones: cliente, appUrl: "https://pena.test/app/", usuarioId: u.rows[0].id };
     return { id, userId: u.rows[0].id, email, ctx };
   }
 
@@ -66,17 +67,17 @@ export async function crearEntorno() {
     const u = await db.query<{ id: string }>(
       "insert into auth.users(email, email_confirmed_at, raw_user_meta_data) values ($1, $2, $3) returning id",
       [`${randomUUID()}@ejemplo.test`, confirmado ? new Date() : null, { nombre, apellido: "Nuevo", numero_afiliado: 1, categoria: "Categoría 3" }]);
-    const ctx: ContextoUsuario = { rpc, checkout: cliente, suscripciones: cliente, appUrl: "https://pena.test/app/", usuarioId: u.rows[0].id };
+    const ctx: ContextoUsuario = { rpc, conexion, checkout: cliente, suscripciones: cliente, appUrl: "https://pena.test/app/", usuarioId: u.rows[0].id };
     return { userId: u.rows[0].id, ctx };
   }
 
   let aviso = 0;
-  async function notificar(ctx: ContextoUsuario, app: "checkout" | "suscripciones", tipo: string, id: string,
+  async function notificar(ctx: ContextoUsuario, tipo: string, id: string,
     o: { avisoId?: string; secreto?: string; idFirmado?: string } = {}) {
     const ts = String(Date.now()), requestId = randomUUID();
-    const v1 = createHmac("sha256", o.secreto ?? SECRETOS[app])
+    const v1 = createHmac("sha256", o.secreto ?? FIRMA)
       .update(`id:${(o.idFirmado ?? id).toLowerCase()};request-id:${requestId};ts:${ts};`).digest("hex");
-    return webhook(ctx, SECRETOS, new Request(`https://x.test/mp-webhook?app=${app}&data.id=${id}&type=${tipo}`, {
+    return webhook(ctx, FIRMA, new Request(`https://x.test/mp-webhook?data.id=${id}&type=${tipo}`, {
       method: "POST",
       headers: { "x-signature": `ts=${ts},v1=${v1}`, "x-request-id": requestId },
       body: JSON.stringify({ id: o.avisoId ?? `aviso-${++aviso}`, type: tipo, action: "x", data: { id } }),
