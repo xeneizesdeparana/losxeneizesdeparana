@@ -56,7 +56,7 @@ export function ResultadoPago() {
   const [titulo, texto] = error ? ["No pudimos consultar el pago", error] : p ? textoPago(p, buscando) : ["Confirmando el pago", "Estamos consultando a Mercado Pago."];
   const impaga = p && ["rechazado", "cancelado", "creado", "reintegrado"].includes(p.estado) && !buscando;
   return <div className="max-w-xl pt-4" aria-live="polite" aria-busy={buscando}>
-    <div><h1 className="titulo text-4xl sm:text-5xl">{titulo}</h1>
+    <div><h1 className="titulo text-5xl text-acento sm:text-6xl">{titulo}</h1>
       {p && <p className="mt-3 font-semibold">{mayuscula(periodo(p.mes, p.anio))}, {pesos(p.importe)}</p>}
       <p className="mt-2">{texto}</p></div>
     <div className="mt-8 flex flex-wrap gap-3">
@@ -83,7 +83,7 @@ export function ResultadoDonacion() {
   const { dato: d, error, buscando } = useConsulta(() => consultarDonacion(id), (x) => x.estado !== "creado", id);
   const [titulo, texto] = error ? ["No pudimos consultar la donación", error] : d ? textoDonacion(d, buscando) : ["Confirmando la donación", "Estamos consultando a Mercado Pago."];
   return <div className="max-w-xl pt-4" aria-live="polite" aria-busy={buscando}>
-    <h1 className="titulo text-4xl sm:text-5xl">{titulo}</h1>
+    <h1 className="titulo text-5xl text-acento sm:text-6xl">{titulo}</h1>
     {d && <p className="mt-3 font-semibold wrap-anywhere">{pesos(d.importe)}, {d.noticia}</p>}
     <p className="mt-2">{texto}</p>
     <div className="mt-8"><Link to="/social" className="boton boton-lleno">Volver a Social</Link></div>
@@ -101,7 +101,7 @@ export function ResultadoDebito() {
   };
   const [titulo, texto] = error ? ["No pudimos consultar la adhesión", error] : dato ? textos[dato.estado ?? "nada"] : ["Confirmando la adhesión", "Estamos consultando a Mercado Pago."];
   return <div className="max-w-xl pt-4" aria-live="polite" aria-busy={buscando}>
-    <h1 className="titulo text-4xl sm:text-5xl">{titulo}</h1><p className="mt-4">{texto}</p>
+    <h1 className="titulo text-5xl text-acento sm:text-6xl">{titulo}</h1><p className="mt-4">{texto}</p>
     <div className="mt-8 flex flex-wrap gap-3"><Link to="/cuotas" className="boton boton-lleno">Ver mis cuotas</Link></div>
   </div>;
 }

@@ -3,15 +3,16 @@ import { Link, Navigate, useNavigate } from "react-router-dom";
 import { config, urlApp } from "../comun/config.ts";
 import { Aviso, Boton, Campo } from "../componentes/Basicos.tsx";
 import { Bandera } from "../componentes/Bandera.tsx";
+import { BotonModo } from "../componentes/Modo.tsx";
 import { supabase } from "../servicios/supabase.ts";
 import { useSesion } from "../sesion/Sesion.tsx";
 
 function Hoja({ titulo, children }: { titulo: string; children: ReactNode }) {
   return <div className="acceso">
     <Bandera className="h-60 lg:h-full" />
-    <main className="flex flex-col justify-center gap-7 bg-papel px-6 py-10 sm:px-12">
-      <p className="titulo text-lg">{config.pena}</p>
-      <h1 className="titulo text-4xl sm:text-5xl">{titulo}</h1>
+    <main className="flex flex-col justify-center gap-7 px-6 py-8 sm:px-12">
+      <div className="flex items-center justify-between gap-4"><p className="titulo text-2xl">{config.pena}</p><BotonModo /></div>
+      <h1 className="titulo text-5xl text-acento sm:text-6xl">{titulo}</h1>
       <div className="w-full max-w-sm">{children}</div>
     </main>
   </div>;

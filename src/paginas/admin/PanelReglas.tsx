@@ -10,7 +10,7 @@ export function PanelReglas() {
   const [reglas, setReglas] = useState<Reglas>(), [fallo, setFallo] = useState(false);
   useEffect(() => { leerReglas().then((d) => setReglas(d.reglas), () => setFallo(true)); }, []);
   return <div>
-    <h1 className="titulo mb-5 text-4xl sm:text-5xl">Administrar</h1>
+    <h1 className="titulo mb-5 text-5xl text-acento sm:text-6xl">Administrar</h1>
     <Pestanas />
     {fallo && <Aviso>No pudimos cargar las reglas. Revisá tu conexión y volvé a entrar.</Aviso>}
     {reglas && <Formulario r={reglas} />}
@@ -31,17 +31,17 @@ function Formulario({ r }: { r: Reglas }) {
   }
   const dia = { type: "number", inputMode: "numeric", required: true } as const;
   return <form onSubmit={guardar} className="grid gap-6">
-    <section className="hoja"><h2 className="titulo text-2xl">Vencimientos</h2>
+    <section className="hoja"><h2 className="titulo text-3xl">Vencimientos</h2>
       <div className="grid gap-4 sm:grid-cols-2">
         <Campo {...dia} etiqueta="Las cuotas vencen el día" name="vencimiento" min="1" max="28" defaultValue={r.dia_vencimiento} ayuda="Del 1 al 28. Vale para las próximas cuotas. En la ficha de cada afiliado podés poner otro día." />
         <Campo {...dia} etiqueta="Días para pagar la primera cuota" name="primera" min="0" max="60" defaultValue={r.dias_primera_cuota} ayuda="Se cuentan desde el alta, así nadie empieza con una cuota vencida." /></div>
     </section>
-    <section className="hoja"><h2 className="titulo text-2xl">Mes de alta</h2>
+    <section className="hoja"><h2 className="titulo text-3xl">Mes de alta</h2>
       <Selector etiqueta="El mes en que alguien se suma" value={soloHasta ? "hasta" : "siempre"} onChange={(e) => setSoloHasta(e.target.value === "hasta")}>
         <option value="siempre">Se cobra siempre</option><option value="hasta">Se cobra solo si se suma hasta cierto día</option></Selector>
       {soloHasta && <Campo {...dia} etiqueta="Se cobra si se suma hasta el día" name="hasta_alta" min="1" max="28" defaultValue={r.alta_cobra_hasta_dia ?? 15} ayuda="Quien se suma después paga desde el mes siguiente y tiene los beneficios sin cargo hasta entonces." />}
     </section>
-    <section className="hoja"><h2 className="titulo text-2xl">Cambio de categoría</h2>
+    <section className="hoja"><h2 className="titulo text-3xl">Cambio de categoría</h2>
       <Tilde checked={permitido} onChange={(e) => setPermitido(e.target.checked)}>Cada afiliado puede cambiar su categoría</Tilde>
       {permitido && <>
         <div className="grid grid-cols-2 gap-4"><Campo {...dia} etiqueta="Desde el día" name="desde" min="1" max="31" defaultValue={r.cambio_desde} />

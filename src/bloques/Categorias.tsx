@@ -1,5 +1,4 @@
 import { type FormEvent, useEffect, useState } from "react";
-import { Link } from "react-router-dom";
 import { fechaLarga, hoy, pesos } from "../comun/formato.ts";
 import { Aviso, Boton } from "../componentes/Basicos.tsx";
 import { useAccion } from "../datos/accion.ts";
@@ -8,7 +7,7 @@ import { useDatos } from "../datos/Datos.tsx";
 import { cambiarCategoria } from "../servicios/afiliacion.ts";
 import type { Categoria, Reglas } from "../tipos.ts";
 
-export function MiCategoria() {
+export function ElegirCategoria() {
   const { afiliado: a, recargar } = useDatos();
   const [datos, setDatos] = useState<{ reglas: Reglas; categorias: Categoria[] }>(), [fallo, setFallo] = useState(false);
   const [elegida, setElegida] = useState("");
@@ -24,11 +23,9 @@ export function MiCategoria() {
     e.preventDefault();
     if (await hacer(async () => { await cambiarCategoria(elegida); await recargar(); }, "Guardamos tu cambio de categoría.")) setElegida("");
   }
-  return <div>
-    <Link to="/" className="enlace">Volver al inicio</Link>
-    <h1 className="titulo mt-3 text-4xl sm:text-5xl">Categorías</h1>
-    {fallo && <div className="mt-6"><Aviso>No pudimos cargar las categorías. Revisá tu conexión y volvé a entrar.</Aviso></div>}
-    {r && <form onSubmit={guardar} className="mt-6 grid gap-6">
+  return <>
+    {fallo && <Aviso>No pudimos cargar las categorías. Revisá tu conexión y volvé a entrar.</Aviso>}
+    {r && <form onSubmit={guardar} className="grid gap-6">
       <p className="max-w-prose">
         {!r.cambio_permitido ? "Los cambios de categoría los hace la administración. Escribiles si querés cambiar."
           : a.estado !== "activo" ? "Tu afiliación no está activa, así que no podés cambiar de categoría. Consultá con la administración."
@@ -39,10 +36,10 @@ export function MiCategoria() {
       <fieldset className="grid gap-3"><legend className="sr-only">Categorías disponibles</legend>
         {datos.categorias.filter((c) => c.activa || c.id === a.categoria_id).map((c) => {
           const actual = c.id === a.categoria_id;
-          return <label key={c.id} className="opcion items-start! bg-papel">
+          return <label key={c.id} className="opcion items-start!">
             {puede && <input type="radio" name="categoria" className="mt-1" disabled={actual || c.id === a.categoria_proxima_id} checked={elegida === c.id} onChange={() => setElegida(c.id)} />}
             <span className="grow"><span className="flex flex-wrap items-baseline justify-between gap-x-4">
-              <strong className="titulo text-xl">{c.nombre}</strong><span className="font-bold tabular-nums">{pesos(c.importe_mensual)} por mes</span></span>
+              <strong className="titulo text-2xl">{c.nombre}</strong><span className="font-bold tabular-nums">{pesos(c.importe_mensual)} por mes</span></span>
               {actual && <span className="marca my-1">Tu categoría</span>}
               {c.descripcion && <span className="block">{c.descripcion}</span>}
               {c.beneficios.map((b) => <span key={b} className="beneficio mt-1 block">{b}</span>)}</span>
@@ -52,5 +49,5 @@ export function MiCategoria() {
       {error && <Aviso>{error}</Aviso>}{listo && <Aviso tipo="info">{listo}</Aviso>}
       {puede && <Boton type="submit" ocupado={ocupado} disabled={!elegida} className="justify-self-start">Cambiar de categoría</Boton>}
     </form>}
-  </div>;
+  </>;
 }

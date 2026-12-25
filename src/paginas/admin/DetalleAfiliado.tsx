@@ -39,7 +39,7 @@ export function DetalleAfiliado() {
   return <div className="grid grid-cols-[minmax(0,1fr)] gap-12">
     <div>{volver}
       <div className="mt-3 flex items-start gap-5 sm:gap-8">{puede("fichas") ? <FotoEditable a={a} className="w-24 sm:w-36" guardar={async (foto) => { await actualizarAfiliado(a.id, { foto }); await cambio(); }} /> : <Foto a={a} className="w-24 sm:w-36" />}<div className="min-w-0">
-      <h1 className="titulo text-2xl wrap-anywhere sm:text-5xl">{a.nombre} {a.apellido}</h1>
+      <h1 className="titulo text-3xl wrap-anywhere sm:text-5xl">{a.nombre} {a.apellido}</h1>
       <p className="mt-3 wrap-anywhere">N.º {numeroSocio(a.numero_afiliado)}, {a.email}</p>
       <p className="mt-1">{vencidas.length === 0 ? "No tiene cuotas vencidas." : <strong>Debe {pesos(vencidas.reduce((t, c) => t + Number(c.importe), 0))} por {vencidas.length === 1 ? "1 cuota vencida" : `${vencidas.length} cuotas vencidas`}.</strong>}{" "}
         {s?.estado === "activa" ? `Tiene débito automático${s.proximo_cobro ? `, próximo cobro el ${fechaLarga(s.proximo_cobro)}` : ""}.` : s?.estado === "pausada" ? "Su débito automático está pausado." : "No usa débito automático."}</p>
@@ -98,7 +98,7 @@ function Dialogo({ titulo, cerrar, children }: { titulo: string; cerrar: () => v
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => { ref.current?.showModal(); }, []);
   return <dialog ref={ref} className="dialogo" aria-label={titulo} onClose={cerrar}>
-    <h3 className="titulo text-xl">{mayuscula(titulo)}</h3>{children}
+    <h3 className="titulo text-2xl">{mayuscula(titulo)}</h3>{children}
     <Boton variante="texto" className="justify-self-start" onClick={() => ref.current?.close()}>Cerrar</Boton></dialog>;
 }
 
@@ -163,7 +163,7 @@ function EdicionCuota({ c, alGuardar }: { c: Cuota; alGuardar: () => Promise<voi
       {ajustar && <Tilde checked={anulada} onChange={(e) => setAnulada(e.target.checked)}>Anular: no hay que pagarla y no cuenta como deuda</Tilde>}
       <Boton type="submit" ocupado={ocupado}>Guardar cuota</Boton>
     </form>}
-    {!c.anulada && puede("pagos") && <form onSubmit={cobrar} className="grid gap-4 border-t-2 border-azul/20 pt-5">
+    {!c.anulada && puede("pagos") && <form onSubmit={cobrar} className="grid gap-4 border-t-2 border-linea pt-5">
       <p className="font-bold">¿Ya la pagó por fuera de la app?</p>
       <div className="grid gap-4 sm:grid-cols-2"><Selector etiqueta="Medio" name="medio"><option value="efectivo">Efectivo</option><option value="transferencia">Transferencia</option></Selector>
         <Campo etiqueta="Fecha del pago" name="fecha" type="date" defaultValue={hoy().iso} max={hoy().iso} required /></div>

@@ -23,7 +23,7 @@ export function PanelSorteos() {
   // Lo que se cargó la última vez sirve de punto de partida para el mes siguiente.
   const previos = d && (d.sorteos[0]?.grupos ?? (d.auto.grupos.length ? d.auto.grupos : undefined));
   return <div>
-    <h1 className="titulo mb-5 text-4xl sm:text-5xl">Administrar</h1>
+    <h1 className="titulo mb-5 text-5xl text-acento sm:text-6xl">Administrar</h1>
     <Pestanas />
     {fallo && <Aviso>No pudimos cargar los sorteos. Revisá tu conexión y volvé a entrar.</Aviso>}
     {d && <div className="grid max-w-3xl gap-6">
@@ -44,7 +44,7 @@ function Tarjeta({ s, categorias, girar, leer, editar, alSortear }: { s: Sorteo;
   const tirar = (repetir: boolean) => hacer(async () => { await sortear(s.id, repetir); alSortear(); setPregunta(undefined); await leer(); });
   const nombre = (id: string | null) => (id ? categorias.find((c) => c.id === id)?.nombre ?? "Categoría eliminada" : "Todas las categorías juntas");
   return <section className="hoja" aria-label={s.nombre}>
-    <div><h2 className="titulo text-2xl wrap-anywhere">{s.nombre}</h2>
+    <div><h2 className="titulo text-3xl wrap-anywhere">{s.nombre}</h2>
       <p className="mt-2"><span className={`marca ${s.estado === "publicado" ? "m-pagada" : s.estado === "sorteado" ? "m-en_proceso" : ""}`}>{ESTADO[s.estado]}</span>
         {s.fecha_sorteo && ` El ${fechaCorta(s.fecha_sorteo)}`}{s.automatico && ", automático"}</p></div>
     {s.detalle && <p className="whitespace-pre-line wrap-anywhere">{s.detalle}</p>}
@@ -88,7 +88,7 @@ function Grupos({ d, g: { claves, elegido, cambiar } }: { d: Todo; g: ReturnType
   return <fieldset className="grid gap-3"><legend className="mb-3 font-semibold">Categorías y premios</legend>
     {claves.map((k) => {
       const e = elegido[k], nombre = k === TODAS ? "Todas las categorías juntas" : d.categorias.find((c) => c.id === k)!.nombre;
-      return <div key={k} role="group" aria-label={nombre} className={`grid gap-4 border-2 p-4 ${e.va ? "border-azul" : "border-azul/20"}`}>
+      return <div key={k} role="group" aria-label={nombre} className={`grid gap-4 border p-4 ${e.va ? "border-acento" : "border-linea"}`}>
         <Tilde checked={e.va} onChange={(x) => cambiar(k, { va: x.target.checked })}><strong>{nombre}</strong>{k === TODAS && <span className="block text-[.95rem]">Un sorteo aparte, sin separar por categoría. Quien ya ganó en la suya no participa.</span>}</Tilde>
         {e.va && <><Selector etiqueta="Participan" value={e.participan} onChange={(x) => cambiar(k, { participan: x.target.value as GrupoSorteo["participan"] })}>
           <option value="al_dia">Quienes no deben (hoy {cuantos(k, "al_dia")})</option><option value="todos">Todos (hoy {cuantos(k, "todos")})</option></Selector>
@@ -104,8 +104,8 @@ function Formulario({ s, d, previos, cerrar, cancelar }: { s?: Sorteo; d: Todo; 
     const f = new FormData(e.currentTarget);
     hacer(async () => { await guardarSorteo(s?.id ?? null, { nombre: String(f.get("nombre")), detalle: String(f.get("detalle")), grupos: g.grupos() }); await cerrar(); });
   }
-  return <form onSubmit={guardar} className="hoja hoja-borde" aria-label={s ? `Editar ${s.nombre}` : "Sorteo nuevo"}>
-    <h2 className="titulo text-2xl">{s ? "Editar sorteo" : "Sorteo nuevo"}</h2>
+  return <form onSubmit={guardar} className="hoja" aria-label={s ? `Editar ${s.nombre}` : "Sorteo nuevo"}>
+    <h2 className="titulo text-3xl">{s ? "Editar sorteo" : "Sorteo nuevo"}</h2>
     {s?.estado === "sorteado" && <Aviso tipo="info">Si cambiás premios o quiénes participan, se borran los ganadores y hay que sortear de nuevo.</Aviso>}
     {s?.estado === "publicado" && <Aviso tipo="info">Está publicado: podés cambiar el nombre y el texto. Para cambiar premios, primero quitalo de Sorteos.</Aviso>}
     <Campo etiqueta="Nombre" name="nombre" defaultValue={s?.nombre ?? `Sorteo ${mayuscula(MESES[hoy().mes - 1])}`} maxLength={80} required />
@@ -128,7 +128,7 @@ function Automatico({ d, leer }: { d: Todo; leer: () => Promise<void> }) {
     hacer(async () => { await guardarSorteoAutomatico(datos); await leer(); setAbierto(false); });
   }
   return <section className="hoja" aria-labelledby="t-auto">
-    <div><h2 id="t-auto" className="titulo text-2xl">Sorteo automático</h2>
+    <div><h2 id="t-auto" className="titulo text-3xl">Sorteo automático</h2>
       <p className="mt-2"><span className={`marca ${a.activo ? "m-pagada" : ""}`}>{a.activo ? "Activado" : "Desactivado"}</span>{" "}
         {a.proximo ? `El próximo es el ${fechaLarga(a.proximo)} a las ${hora(a.hora)}. ${a.publicar ? "Se publica solo." : "Después lo publicás vos."}` : "Hace un sorteo por mes sin que nadie tenga que entrar."}</p></div>
     {!abierto ? <Boton variante="linea" className="justify-self-start" onClick={() => { setActivo(true); setAbierto(true); }}>{a.activo ? "Cambiar" : "Configurar y activar"}</Boton>

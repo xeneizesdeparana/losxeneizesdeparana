@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 
-const AZUL = "#102c5c", ORO = "#fdb746";
+const AZUL = "#22396b", ORO = "#f9be3d";
 /** Viento de fondo: la bandera nunca baja de acá. */
 const BRISA = 0.4;
 

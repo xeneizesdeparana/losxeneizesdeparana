@@ -31,7 +31,7 @@ export function SeguimientoCuotas() {
   const conDeuda = filas?.filter((f) => f.vencidas > 0) ?? [];
 
   return <div>
-    <h1 className="titulo mb-5 text-4xl sm:text-5xl">Administrar</h1>
+    <h1 className="titulo mb-5 text-5xl text-acento sm:text-6xl">Administrar</h1>
     <Pestanas />
     {error && <Aviso>{error}</Aviso>}
     {filas && (filas.length === 0

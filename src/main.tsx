@@ -2,8 +2,11 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { HashRouter, Navigate, Route, Routes } from "react-router-dom";
 import "@fontsource-variable/archivo/wdth.css";
+import "@fontsource/bruno-ace/latin.css";
 import "./estilos.css";
 import { configurada } from "./comun/config.ts";
+import { SECCIONES } from "./bloques/distribucion.ts";
+import { Seccion } from "./bloques/Seccion.tsx";
 import { Marco } from "./componentes/Marco.tsx";
 import { Con, ConDatos, SoloAdministradores, SoloAfiliados, SoloMiembros } from "./datos/Datos.tsx";
 import { Ingresar, NuevaClave, Recuperar, Registro } from "./paginas/Acceso.tsx";
@@ -18,13 +21,7 @@ import { PanelNoticias } from "./paginas/admin/Noticias.tsx";
 import { PanelSorteos } from "./paginas/admin/Sorteos.tsx";
 import { SeguimientoCuotas } from "./paginas/admin/SeguimientoCuotas.tsx";
 import { Solicitudes } from "./paginas/admin/Solicitudes.tsx";
-import { MiCategoria } from "./paginas/MiCategoria.tsx";
-import { Cuotas } from "./paginas/Cuotas.tsx";
-import { Inicio } from "./paginas/Inicio.tsx";
-import { Pagar } from "./paginas/Pagar.tsx";
 import { ResultadoDebito, ResultadoDonacion, ResultadoPago } from "./paginas/Resultado.tsx";
-import { Social } from "./paginas/Social.tsx";
-import { Sorteos } from "./paginas/Sorteos.tsx";
 import { ProveedorSesion, SoloConSesion } from "./sesion/Sesion.tsx";
 
 // GitHub Pages solo sirve la raíz, así que Mercado Pago y los correos vuelven a
@@ -37,6 +34,8 @@ if (destino) {
   history.replaceState(null, "", `${location.pathname}${codigo ? `?code=${encodeURIComponent(codigo)}` : ""}#${destino}`);
 }
 
+const rutas = (para: "afiliados" | "miembros") => SECCIONES.filter((s) => s.para === para).map((s) => <Route key={s.ruta} path={s.ruta} element={<Seccion s={s} />} />);
+
 createRoot(document.getElementById("raiz")!).render(<StrictMode>
   {!configurada ? <main className="mx-auto max-w-md p-8"><h1 className="titulo text-3xl">Falta la configuración</h1>
     <p className="mt-3">Definí VITE_SUPABASE_URL y VITE_SUPABASE_CLAVE_PUBLICA. Los pasos están en docs/PUESTA_EN_MARCHA.md.</p></main>
@@ -47,17 +46,13 @@ createRoot(document.getElementById("raiz")!).render(<StrictMode>
       <Route path="/nueva-clave" element={<NuevaClave />} />
       <Route element={<SoloConSesion />}><Route element={<ConDatos />}><Route element={<Marco />}>
         <Route element={<SoloAfiliados />}>
-          <Route index element={<Inicio />} />
-          <Route path="/categoria" element={<MiCategoria />} />
-          <Route path="/cuotas" element={<Cuotas />} />
-          <Route path="/cuotas/pagar" element={<Pagar />} />
+          {rutas("afiliados")}
           <Route path="/resultado/:id" element={<ResultadoPago />} />
           <Route path="/donacion/:id" element={<ResultadoDonacion />} />
           <Route path="/debito" element={<ResultadoDebito />} />
         </Route>
         <Route element={<SoloMiembros />}>
-          <Route path="/sorteos" element={<Sorteos />} />
-          <Route path="/social" element={<Social />} />
+          {rutas("miembros")}
         </Route>
         <Route path="/admin" element={<SoloAdministradores />}>
           <Route index element={<SeguimientoCuotas />} />

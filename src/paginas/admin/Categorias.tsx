@@ -17,7 +17,7 @@ export function Categorias() {
   const cobro = ({ id, ...c }: Categoria) => hacer(async () => { await guardarCategoria(id, { ...c, cobro_activo: !c.cobro_activo }, false); await leer(); });
   const cerrar = async () => { await leer(); setEditando(undefined); };
   return <div>
-    <h1 className="titulo mb-5 text-4xl sm:text-5xl">Administrar</h1>
+    <h1 className="titulo mb-5 text-5xl text-acento sm:text-6xl">Administrar</h1>
     <Pestanas />
     {fallo && <Aviso>No pudimos cargar las categorías. Revisá tu conexión y volvé a entrar.</Aviso>}
     {error && <div className="mb-6"><Aviso>{error}</Aviso></div>}
@@ -25,7 +25,7 @@ export function Categorias() {
       {lista.map((c) => editando === c.id ? <Formulario key={c.id} c={c} cerrar={cerrar} cancelar={() => setEditando(undefined)} />
         : <section key={c.id} className="hoja">
           <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-            <h2 className="titulo text-2xl">{c.nombre}</h2><p className="text-lg font-bold tabular-nums">{pesos(c.importe_mensual)} por mes</p></div>
+            <h2 className="titulo text-3xl">{c.nombre}</h2><p className="text-lg font-bold tabular-nums">{pesos(c.importe_mensual)} por mes</p></div>
           <p><span className={`marca ${c.cobro_activo ? "m-pagada" : ""}`}>{c.cobro_activo ? "Cobro activado" : "Cobro desactivado"}</span>{!c.cobro_activo && " No se emiten cuotas de esta categoría."}</p>
           {!c.activa && <p><span className="marca">Fuera de uso</span></p>}
           {c.descripcion && <p>{c.descripcion}</p>}
@@ -56,8 +56,8 @@ function Formulario({ c, cerrar, cancelar }: { c?: Categoria; cerrar: () => Prom
       await cerrar();
     });
   }
-  return <form onSubmit={guardar} className="hoja hoja-borde" aria-label={c ? `Editar ${c.nombre}` : "Categoría nueva"}>
-    <h2 className="titulo text-2xl">{c ? `Editar ${c.nombre}` : "Categoría nueva"}</h2>
+  return <form onSubmit={guardar} className="hoja" aria-label={c ? `Editar ${c.nombre}` : "Categoría nueva"}>
+    <h2 className="titulo text-3xl">{c ? `Editar ${c.nombre}` : "Categoría nueva"}</h2>
     <div className="grid gap-4 sm:grid-cols-2">
       <Campo etiqueta="Nombre" name="nombre" defaultValue={c?.nombre} maxLength={60} required disabled={!textos} />
       <Campo etiqueta="Importe mensual en pesos" name="importe" type="number" inputMode="decimal" min="1" step="0.01" defaultValue={c?.importe_mensual} required disabled={!importes} />

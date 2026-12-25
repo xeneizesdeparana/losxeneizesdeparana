@@ -75,12 +75,12 @@ function Recorte({ imagen, a, guardar, cerrar }: { imagen: ImageBitmap; a: Afili
     dialogo.current?.close();
   });
   return <dialog ref={dialogo} className="dialogo" aria-labelledby="t-foto" onClose={cerrar}>
-    <h3 id="t-foto" className="titulo text-xl">Acomodá la foto</h3>
+    <h3 id="t-foto" className="titulo text-2xl">Acomodá la foto</h3>
     <p>Es la que va a ir en el carnet: que se vea bien la cara. Arrastrala para moverla.</p>
     <canvas ref={lienzo} width={ANCHO} height={ALTO} tabIndex={0} role="img" aria-label="Vista previa. Movela con las flechas del teclado."
       className="recorte" onPointerDown={(e) => e.currentTarget.setPointerCapture(e.pointerId)} onPointerMove={mover} onKeyDown={teclas} />
     <label className="grid gap-1"><span className="font-semibold">Acercar</span>
-      <input type="range" min="1" max="3" step="0.02" value={zoom} onChange={(e) => setZoom(Number(e.target.value))} className="accent-azul" /></label>
+      <input type="range" min="1" max="3" step="0.02" value={zoom} onChange={(e) => setZoom(Number(e.target.value))} className="accent-acento" /></label>
     {error && <Aviso>{error}</Aviso>}
     <div className="flex flex-wrap gap-3"><Boton ocupado={ocupado} onClick={subir}>{ocupado ? "Guardando" : "Usar esta foto"}</Boton>
       <Boton variante="texto" onClick={() => dialogo.current?.close()}>Cancelar</Boton></div>

@@ -20,7 +20,7 @@ function Dialogo({ n, cerrar }: { n: Noticia; cerrar: () => void }) {
     if (await hacer(() => donar(n.id, importe))) setYendo(true);
   }
   return <dialog ref={dialogo} className="dialogo" aria-labelledby={`d-${n.id}`} onClose={cerrar}>
-    <h3 id={`d-${n.id}`} className="titulo text-2xl">Donar a la peña</h3>
+    <h3 id={`d-${n.id}`} className="titulo text-3xl">Donar a la peña</h3>
     <form onSubmit={enviar} className="grid gap-4">
       <Campo etiqueta="¿Cuánto querés donar, en pesos?" name="importe" type="number" inputMode="decimal" min="0.01" max="99999999" step="0.01" placeholder="0" required autoFocus
         ayuda="El monto que quieras. Lo pagás en Mercado Pago y no se descuenta de tus cuotas." />

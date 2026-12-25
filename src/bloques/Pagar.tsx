@@ -1,5 +1,5 @@
 import { type FormEvent, useRef, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
 import { mensaje } from "../comun/errores.ts";
 import { fechaLarga, hoy, mayuscula, MESES, periodo, pesos } from "../comun/formato.ts";
 import { Aviso, Boton, Campo } from "../componentes/Basicos.tsx";
@@ -8,15 +8,7 @@ import { useDatos } from "../datos/Datos.tsx";
 import { pagarCuota } from "../servicios/pagos.ts";
 import { adherirDebito, cancelarDebito } from "../servicios/suscripciones.ts";
 
-export function Pagar() {
-  return <div>
-    <Link to="/cuotas" className="enlace">Volver a cuotas</Link>
-    <h1 className="titulo mt-3 text-4xl sm:text-5xl">Pagar</h1>
-    <div className="mt-8 grid gap-8 lg:grid-cols-[1.15fr_1fr] lg:items-start"><PagoManual /><Debito /></div>
-  </div>;
-}
-
-function PagoManual() {
+export function PagoManual() {
   const { cuotas, pagos, suscripcion } = useDatos();
   const [params] = useSearchParams();
   const impagas = cuotas.filter((c) => !["pagada", "anulada"].includes(c.estado));
@@ -31,8 +23,7 @@ function PagoManual() {
     try { await pagarCuota(cuota.id, reiniciar); } catch (e) { setError(mensaje(e)); setOcupado(false); }
   }
 
-  return <section aria-labelledby="t-manual" className="hoja">
-    <h2 id="t-manual" className="titulo text-2xl">Pagar cuota manualmente</h2>
+  return <>
     {!cuota ? <p>Estás al día. Cuando se emita la próxima cuota vas a poder pagarla desde acá.</p> : <>
       <p>Elegí el mes y pagalo una sola vez con tarjeta, dinero en Mercado Pago o efectivo.</p>
       <fieldset className="grid gap-2"><legend className="sr-only">Mes a pagar</legend>
@@ -51,10 +42,10 @@ function PagoManual() {
         : <><Aviso tipo="info">Hay un pago acreditándose. Si elegiste efectivo y preferís otro medio, podés empezar de nuevo: el cupón anterior se anula.</Aviso>
           <Boton variante="linea" ocupado={ocupado} onClick={() => pagar(true)}>Pagar con otro medio</Boton></>}
     </>}
-  </section>;
+  </>;
 }
 
-function Debito() {
+export function Debito() {
   const { afiliado, suscripcion: s, recargar } = useDatos();
   const [error, setError] = useState(""), [ocupado, setOcupado] = useState(false), [baja, setBaja] = useState(false);
   const dialogo = useRef<HTMLDialogElement>(null);
@@ -73,8 +64,7 @@ function Debito() {
     dialogo.current?.close();
   }
 
-  return <section aria-labelledby="t-debito" className="hoja hoja-borde">
-    <h2 id="t-debito" className="titulo text-2xl">Débito automático mensual</h2>
+  return <>
     {viva ? <>
       <p>{s.estado === "activa" ? "Está activado. " : "Está pausado y no se va a cobrar. Podés pagar tus cuotas a mano. "}
         {s.estado === "activa" && s.proximo_cobro && <>El próximo cobro es de <strong>{pesos(s.importe)}</strong> el {fechaLarga(s.proximo_cobro)}.</>}</p>
@@ -82,7 +72,7 @@ function Debito() {
       {error && <Aviso>{error}</Aviso>}
       <Boton variante="linea" onClick={() => dialogo.current?.showModal()}>Cancelar el débito</Boton>
       <dialog ref={dialogo} aria-labelledby="t-baja" className="dialogo">
-        <h3 id="t-baja" className="titulo text-xl">¿Cancelar el débito automático?</h3>
+        <h3 id="t-baja" className="titulo text-2xl">¿Cancelar el débito automático?</h3>
         <p>No se generan cobros nuevos y tus pagos anteriores quedan registrados. Desde ese momento pagás cada cuota a mano. Podés volver a activarlo cuando quieras.</p>
         <div className="flex flex-wrap gap-3">
           <Boton ocupado={ocupado} onClick={cancelar}>{ocupado ? "Cancelando" : "Cancelar el débito"}</Boton>
@@ -101,5 +91,5 @@ function Debito() {
         <Boton type="submit" ocupado={ocupado} disabled={afiliado.estado !== "activo"} data-mp-subscription-cta="without-plan-pending">{ocupado ? "Abriendo Mercado Pago" : "Activar débito automático"}</Boton>
       </form>
     </>}
-  </section>;
+  </>;
 }

@@ -8,7 +8,7 @@ export function Boton({ ocupado, variante = "lleno", children, ...p }:
 
 export function Aviso({ tipo = "error", children }: { tipo?: "error" | "info"; children: ReactNode }) {
   return <p role={tipo === "error" ? "alert" : "status"}
-    className={`border-l-6 px-4 py-3 ${tipo === "error" ? "border-rojo bg-rojo/10" : "border-oro bg-oro/25"}`}>{children}</p>;
+    className={`aviso aviso-${tipo}`}>{children}</p>;
 }
 
 export function Campo({ etiqueta, ayuda, ...p }: React.InputHTMLAttributes<HTMLInputElement> & { etiqueta: string; ayuda?: string }) {
@@ -16,7 +16,7 @@ export function Campo({ etiqueta, ayuda, ...p }: React.InputHTMLAttributes<HTMLI
   return <div className="grid content-start gap-1.5">
     <label htmlFor={id} className="font-semibold">{etiqueta}</label>
     <input id={id} aria-describedby={ayuda ? `${id}-a` : undefined} className="campo" {...p} />
-    {ayuda && <p id={`${id}-a`} className="text-sm text-azul/75">{ayuda}</p>}
+    {ayuda && <p id={`${id}-a`} className="text-sm text-suave">{ayuda}</p>}
   </div>;
 }
 
@@ -39,11 +39,11 @@ export function Area({ etiqueta, ayuda, ...p }: React.TextareaHTMLAttributes<HTM
   const id = useId();
   return <div className="grid gap-1.5"><label htmlFor={id} className="font-semibold">{etiqueta}</label>
     <textarea id={id} aria-describedby={ayuda ? `${id}-a` : undefined} className="campo" {...p} />
-    {ayuda && <p id={`${id}-a`} className="text-sm text-azul/75">{ayuda}</p>}</div>;
+    {ayuda && <p id={`${id}-a`} className="text-sm text-suave">{ayuda}</p>}</div>;
 }
 
 /** Segundo paso antes de algo que no tiene vuelta atrás. */
 export function Confirmar({ pregunta, detalle, boton, ocupado, aceptar, cancelar }: { pregunta: string; detalle: string; boton: string; ocupado: boolean; aceptar: () => void; cancelar: () => void }) {
-  return <div className="grid gap-3 border-t-2 border-azul/20 pt-5"><p><strong>{pregunta}</strong> {detalle}</p>
+  return <div className="grid gap-3 border-t-2 border-linea pt-5"><p><strong>{pregunta}</strong> {detalle}</p>
     <div className="flex flex-wrap gap-3"><Boton ocupado={ocupado} onClick={aceptar}>{boton}</Boton><Boton variante="texto" autoFocus onClick={cancelar}>Cancelar</Boton></div></div>;
 }

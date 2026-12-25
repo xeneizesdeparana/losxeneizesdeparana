@@ -1,6 +1,6 @@
 # Los Xeneizes de Paraná
 
-App (PWA) de la peña para sus afiliados. Cada persona se registra, la administración aprueba y desde ahí tiene su número, su categoría y sus cuotas. Las cuotas son una sección más: el resto de las funciones se suman como secciones nuevas en `src/componentes/Marco.tsx` y `src/main.tsx`.
+App (PWA) de la peña para sus afiliados. Cada persona se registra, la administración aprueba y desde ahí tiene su número, su categoría y sus cuotas. Las cuotas son una sección más: el resto de las funciones se suman como bloques en `src/bloques`.
 
 - [Puesta en marcha](docs/PUESTA_EN_MARCHA.md): Supabase, Mercado Pago y GitHub, paso a paso.
 - [Arquitectura](docs/ARQUITECTURA.md): cómo se decide que una cuota está pagada y dónde está cada cosa.
@@ -15,4 +15,4 @@ App (PWA) de la peña para sus afiliados. Cada persona se registra, la administr
 | `npm run build` | Tipos y compilación del sitio |
 | `npm run iconos` | Regenera los íconos y el escudo desde `marca/logo-original.png` |
 
-Los colores de la peña están al principio de `src/estilos.css`.
+Los colores de los modos oscuro y claro están al principio de `src/estilos.css`. Qué bloques tiene cada sección, en qué orden y cuáles van resaltados se define en `src/bloques/distribucion.ts`.

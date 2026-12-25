@@ -4,7 +4,7 @@ import { Area, Aviso, Boton, Campo, Confirmar, Tilde } from "../../componentes/B
 import { useAccion } from "../../datos/accion.ts";
 import { guardarBotonNoticias, guardarNoticia, leerNoticias, quitarNoticia } from "../../servicios/secciones.ts";
 import type { AjustesNoticias, Noticia } from "../../tipos.ts";
-import { CuerpoNoticia } from "../Social.tsx";
+import { CuerpoNoticia } from "../../bloques/Noticias.tsx";
 import { Pestanas } from "./Pestanas.tsx";
 
 const EJEMPLO = "https://www.instagram.com/p/…";
@@ -15,7 +15,7 @@ export function PanelNoticias() {
   useEffect(() => { leer(); }, [leer]);
   const cerrar = async () => { await leer(); setEditando(undefined); };
   return <div>
-    <h1 className="titulo mb-5 text-4xl sm:text-5xl">Administrar</h1>
+    <h1 className="titulo mb-5 text-5xl text-acento sm:text-6xl">Administrar</h1>
     <Pestanas />
     {fallo && <Aviso>No pudimos cargar las noticias. Revisá tu conexión y volvé a entrar.</Aviso>}
     {d && <div className="grid max-w-3xl gap-6">
@@ -32,7 +32,7 @@ export function PanelNoticias() {
 function Tarjeta({ n, ajustes, leer, editar }: { n: Noticia; ajustes: AjustesNoticias; leer: () => Promise<void>; editar: () => void }) {
   const { ocupado, error, hacer } = useAccion(), [quitar, setQuitar] = useState(false);
   return <section className="hoja" aria-label={n.titulo}>
-    <div><h2 className="titulo text-2xl wrap-anywhere">{n.titulo}</h2>
+    <div><h2 className="titulo text-3xl wrap-anywhere">{n.titulo}</h2>
       <p className="mt-2"><span className={`marca ${n.publicada ? "m-pagada" : ""}`}>{n.publicada ? "Publicada" : "Oculta"}</span> {n.fecha_publicacion ? `Desde el ${fechaCorta(n.fecha_publicacion)}` : "Todavía no se publicó"}. {n.donar ? "Con botón Donar." : "Sin botón Donar."}</p></div>
     <CuerpoNoticia n={n} ajustes={ajustes} />
     {error && <Aviso>{error}</Aviso>}
@@ -51,8 +51,8 @@ function Formulario({ n, cerrar, cancelar }: { n?: Noticia; cerrar: () => Promis
     const f = new FormData(e.currentTarget), t = (k: string) => String(f.get(k) ?? "").trim();
     hacer(async () => { await guardarNoticia(n?.id ?? null, { titulo: t("titulo"), texto: t("texto"), instagram: t("instagram"), publicada: f.has("publicada"), donar: f.has("donar") }); await cerrar(); });
   }
-  return <form onSubmit={guardar} className="hoja hoja-borde" aria-label={n ? `Editar ${n.titulo}` : "Noticia nueva"}>
-    <h2 className="titulo text-2xl">{n ? "Editar noticia" : "Noticia nueva"}</h2>
+  return <form onSubmit={guardar} className="hoja" aria-label={n ? `Editar ${n.titulo}` : "Noticia nueva"}>
+    <h2 className="titulo text-3xl">{n ? "Editar noticia" : "Noticia nueva"}</h2>
     <Campo etiqueta="Título" name="titulo" defaultValue={n?.titulo} maxLength={120} required />
     <Area etiqueta="Noticia" name="texto" rows={8} defaultValue={n?.texto} maxLength={5000} required />
     <Campo etiqueta="Enlace de Instagram" name="instagram" inputMode="url" autoCapitalize="none" defaultValue={n?.instagram ?? ""} placeholder={EJEMPLO} ayuda="Opcional. En Instagram tocá Compartir y después Copiar enlace." />
@@ -66,7 +66,7 @@ function Formulario({ n, cerrar, cancelar }: { n?: Noticia; cerrar: () => Promis
 function BotonComun({ a, leer }: { a: AjustesNoticias; leer: () => Promise<void> }) {
   const { ocupado, error, hacer } = useAccion();
   return <form className="hoja" onSubmit={(e) => { e.preventDefault(); const f = new FormData(e.currentTarget); hacer(async () => { await guardarBotonNoticias(String(f.get("boton")), String(f.get("enlace"))); await leer(); }); }}>
-    <div><h2 className="titulo text-2xl">Botón de Instagram</h2><p className="mt-2">Dice lo mismo en todas las noticias y lleva al enlace de cada una.</p></div>
+    <div><h2 className="titulo text-3xl">Botón de Instagram</h2><p className="mt-2">Dice lo mismo en todas las noticias y lleva al enlace de cada una.</p></div>
     <div className="grid gap-4 sm:grid-cols-2"><Campo etiqueta="Texto del botón" name="boton" defaultValue={a.noticias_boton} maxLength={40} required />
       <Campo etiqueta="Instagram de la peña" name="enlace" inputMode="url" autoCapitalize="none" defaultValue={a.noticias_enlace ?? ""} placeholder="https://www.instagram.com/…" ayuda="Se usa en las noticias que no tengan enlace propio. Vacío: esas noticias van sin botón." /></div>
     {error && <Aviso>{error}</Aviso>}

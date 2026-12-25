@@ -19,3 +19,4 @@ export function hoy() {
   const [anio, mes, dia] = new Intl.DateTimeFormat("en-CA", { timeZone: ZONA }).format(new Date()).split("-").map(Number);
   return { anio, mes, dia, iso: `${anio}-${String(mes).padStart(2, "0")}-${String(dia).padStart(2, "0")}` };
 }
+export const AFILIACION = { activo: "Activa", suspendido: "Suspendida", baja: "Dada de baja" };

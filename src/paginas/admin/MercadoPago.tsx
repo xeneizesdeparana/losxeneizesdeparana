@@ -24,7 +24,7 @@ export function PanelMercadoPago() {
   const c = e?.conexion;
 
   return <div>
-    <h1 className="titulo mb-5 text-4xl sm:text-5xl">Administrar</h1>
+    <h1 className="titulo mb-5 text-5xl text-acento sm:text-6xl">Administrar</h1>
     <Pestanas />
     <div className="grid max-w-2xl gap-6">
       {regreso && REGRESO[regreso] && <Aviso>{REGRESO[regreso]}</Aviso>}
@@ -32,7 +32,7 @@ export function PanelMercadoPago() {
       {fallo && <Aviso>No pudimos consultar la conexión. Revisá tu internet y volvé a entrar.</Aviso>}
       {!e && !fallo && <Espera texto="Consultando a Mercado Pago" />}
       {e && <section className="hoja" aria-labelledby="t-mp">
-        <h2 id="t-mp" className="titulo text-2xl">{c ? "Cuenta donde se cobra" : "Todavía no hay una cuenta conectada"}</h2>
+        <h2 id="t-mp" className="titulo text-3xl">{c ? "Cuenta donde se cobra" : "Todavía no hay una cuenta conectada"}</h2>
         {c ? <>
           <dl className="ficha">
             <div className="col-span-full"><dt>Cuenta</dt><dd className="wrap-anywhere">{c.nombre || "Sin nombre"}</dd><dd className="chica">N.º {c.cuenta} en Mercado Pago</dd></div>
@@ -51,7 +51,7 @@ export function PanelMercadoPago() {
             {ocupado ? "Un momento" : c ? "Volver a conectar" : "Conectar Mercado Pago"}</Boton>}
           {c && !quitar && <Boton variante="texto" onClick={() => setQuitar(true)}>Desconectar</Boton>}
         </div>
-        {c && quitar && <div className="grid gap-3 border-t-2 border-azul/20 pt-5">
+        {c && quitar && <div className="grid gap-3 border-t-2 border-linea pt-5">
           <p><strong>¿Desconectar esta cuenta?</strong> Los afiliados no van a poder pagar por la app hasta que se conecte otra. Los pagos ya hechos no cambian.</p>
           <div className="flex flex-wrap gap-3">
             <Boton ocupado={ocupado} onClick={() => hacer(async () => { await desconectarMercadoPago(); setQuitar(false); await leer(); })}>Desconectar</Boton>

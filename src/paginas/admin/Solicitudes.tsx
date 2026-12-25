@@ -30,7 +30,7 @@ export function Solicitudes() {
   const rechazadas = datos?.solicitudes.filter((s) => s.estado === "rechazada" && s.user_id !== yo) ?? [];
   const tarjeta = (s: Solicitud) => <Tarjeta key={s.user_id} s={s} categorias={datos!.categorias} alTerminar={async (a) => { setAlta(a); await resuelta(); }} />;
   return <div>
-    <h1 className="titulo mb-5 text-4xl sm:text-5xl">Administrar</h1>
+    <h1 className="titulo mb-5 text-5xl text-acento sm:text-6xl">Administrar</h1>
     <Pestanas />
     <div className="grid gap-6">
       {error && <Aviso>{error}</Aviso>}
@@ -58,7 +58,7 @@ function Tarjeta({ s, categorias, alTerminar }: { s: Solicitud; categorias: Cate
     });
   }
   return <form onSubmit={aprobar} className="hoja">
-    <div><h2 className="titulo text-xl">{`${s.nombre} ${s.apellido}`.trim() || "Sin nombre"}</h2>
+    <div><h2 className="titulo text-2xl">{`${s.nombre} ${s.apellido}`.trim() || "Sin nombre"}</h2>
       <p className="wrap-anywhere">{s.email}, se registró el {fechaCorta(s.fecha)}</p></div>
     <div className="grid gap-4 sm:grid-cols-2">
       <Campo etiqueta="Nombre" name="nombre" defaultValue={s.nombre} maxLength={80} required />

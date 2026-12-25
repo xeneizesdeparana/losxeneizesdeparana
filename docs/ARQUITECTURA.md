@@ -42,7 +42,8 @@ La página de retorno solo pregunta al backend, que repite los pasos 2 a 4. Los 
 
 | Lugar | Contenido |
 |---|---|
-| `src/paginas`, `src/componentes` | Pantallas y piezas visuales |
+| `src/bloques` | Lo que ve el afiliado, en bloques independientes. `index.tsx` los registra y `distribucion.ts` dice en qué sección va cada uno |
+| `src/paginas`, `src/componentes` | Acceso, resultados de Mercado Pago y piezas visuales |
 | `src/sesion`, `src/datos` | Autenticación y lectura de datos |
 | `src/paginas/admin` | Panel: seguimiento, solicitudes y ficha |
 | `src/servicios` | Llamadas a Supabase, pagos y suscripciones |
