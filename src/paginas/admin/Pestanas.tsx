@@ -7,6 +7,8 @@ export function Pestanas() {
     ["/admin", "Afiliados", true],
     ["/admin/solicitudes", `Solicitudes${pendientes > 0 ? ` (${pendientes})` : ""}`, puede("solicitudes")],
     ["/admin/categorias", "Categorías", puede("categorias", "importes")],
+    ["/admin/sorteos", "Sorteos", puede("sorteos")],
+    ["/admin/social", "Social", puede("noticias")],
     ["/admin/mercado-pago", "Mercado Pago", puede("mercado_pago")],
     ["/admin/reglas", "Reglas", puede("reglas")],
     ["/admin/cambios", "Cambios", puede("cambios")],

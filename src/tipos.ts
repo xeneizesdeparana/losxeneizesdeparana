@@ -44,3 +44,20 @@ export interface Cambio {
   tema: string; sujeto: string; antes: Record<string, unknown>; despues: Record<string, unknown>;
   afiliados: { nombre: string; apellido: string; numero_afiliado: number } | null;
 }
+
+export interface GrupoSorteo { /** null: todas las categorías juntas. */ categoria_id: string | null; participan: "al_dia" | "todos"; premios: string[] }
+export interface DatosSorteo { nombre: string; detalle: string; grupos: GrupoSorteo[] }
+export interface Ganador {
+  orden: number; categoria: string; premio: string; participantes: number; afiliado_id: string | null;
+  /** null: el premio quedó vacante. */
+  numero_afiliado: number | null; nombre: string; apellido: string;
+}
+export interface Sorteo extends DatosSorteo {
+  id: string; estado: "borrador" | "sorteado" | "publicado"; automatico: boolean;
+  fecha_creacion: string; fecha_sorteo: string | null; fecha_publicacion: string | null; sorteo_ganadores: Ganador[];
+}
+export interface SorteoAutomatico extends DatosSorteo { activo: boolean; dia: number; hora: number; publicar: boolean; proximo: string | null }
+export type ConteoSorteo = Record<string, { al_dia: number; todos: number }>;
+
+export interface Noticia { id: string; titulo: string; texto: string; instagram: string | null; publicada: boolean; fecha_creacion: string; fecha_publicacion: string | null }
+export interface AjustesNoticias { noticias_boton: string; noticias_enlace: string | null }

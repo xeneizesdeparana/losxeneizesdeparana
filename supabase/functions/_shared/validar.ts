@@ -26,3 +26,14 @@ export const rutaFoto = (v: unknown) => {
   if (typeof v !== "string" || !/^[0-9a-f-]{36}\/[0-9a-f-]{36}\.webp$/.test(v)) throw new ErrorNegocio("foto_invalida", 400);
   return v;
 };
+
+/** Deja solo la dirección de Instagram, sin los datos que agrega al compartir. Vacío si no hay enlace. */
+export function enlaceInstagram(v: unknown): string {
+  const t = String(v ?? "").trim();
+  if (!t) return "";
+  try {
+    const u = new URL(/^[a-z][a-z0-9+.-]*:/i.test(t) ? t : `https://${t}`);
+    if (/^https?:$/.test(u.protocol) && /^((www|m)\.)?instagram\.com$/.test(u.hostname) && u.pathname.length > 1) return `https://www.instagram.com${u.pathname}`;
+  } catch { /* no es una dirección */ }
+  throw new ErrorNegocio("enlace_invalido", 400);
+}

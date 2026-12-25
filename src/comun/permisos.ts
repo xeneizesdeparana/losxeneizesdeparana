@@ -11,6 +11,8 @@ export const PERMISOS = [
   { clave: "reglas", nombre: "Reglas", detalle: "Cambiar vencimiento general, mes de alta y cambio de categoría." },
   { clave: "cambios", nombre: "Historial", detalle: "Ver qué cambió cada persona." },
   { clave: "mercado_pago", nombre: "Mercado Pago", detalle: "Conectar la cuenta donde se cobra. Quien lo tenga decide a qué cuenta llega el dinero." },
+  { clave: "sorteos", nombre: "Sorteos", detalle: "Armar, sortear, publicar y eliminar sorteos, y programar el automático." },
+  { clave: "noticias", nombre: "Social", detalle: "Publicar, editar y eliminar noticias." },
 ] as const;
 export type Permiso = (typeof PERMISOS)[number]["clave"];
 /** Lo que se marca al sumar a alguien que lleva el dinero. Mercado Pago se suma si nadie lo tiene. */

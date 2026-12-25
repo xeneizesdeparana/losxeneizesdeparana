@@ -41,6 +41,9 @@ async function acciones() {
     ["vencimientos", "actualizar", { afiliado_id: a.id, dia_vencimiento: 20 }],
     ["solicitudes", "aprobar", { user_id: n.userId, nombre: "A", apellido: "B", categoria_id: uno, fecha_alta: "2026-10-05" }],
     ["reglas", "reglas", { datos: { dia_vencimiento: 10, dias_primera_cuota: 10, alta_cobra_hasta_dia: null, cambio_permitido: true, cambio_desde: 1, cambio_hasta: 10, cambio_rige: "mes_siguiente" } }],
+    ["sorteos", "guardar_sorteo", { datos: { nombre: "X", grupos: [{ categoria_id: uno, participan: "todos", premios: ["A"] }] } }],
+    ["noticias", "guardar_noticia", { datos: { titulo: "X", texto: "Y", instagram: "", publicada: true } }],
+    ["noticias", "boton_noticias", { boton: "Ver", enlace: "" }],
   ] as [string, string, object][];
 }
 

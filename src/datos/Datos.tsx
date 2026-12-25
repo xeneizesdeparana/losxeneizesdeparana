@@ -79,6 +79,12 @@ export function SoloAfiliados() {
     <Boton variante="linea" onClick={recargar}>Ver si ya la aprobaron</Boton></Mensaje>;
 }
 
+/** Afiliados y administración. El resto ve en qué quedó su solicitud. */
+export function SoloMiembros() {
+  const { ficha, esAdmin } = useCuenta();
+  return ficha || esAdmin ? <Outlet /> : <SoloAfiliados />;
+}
+
 export function SoloAdministradores() {
   return useCuenta().esAdmin ? <Outlet /> : <Navigate to="/" replace />;
 }

@@ -11,7 +11,7 @@ const CAMPO: Record<string, string> = {
   dia_vencimiento: "Día de vencimiento", fecha_alta: "Fecha de alta", estado: "Estado", descripcion: "Descripción", importe_mensual: "Importe mensual",
   beneficios: "Beneficios", activa: "Disponible para elegir", dias_primera_cuota: "Días para la primera cuota", alta_cobra_hasta_dia: "Cobra el mes de alta hasta el día",
   cambio_permitido: "Los afiliados cambian de categoría", cambio_desde: "Cambios desde el día", cambio_hasta: "Cambios hasta el día", cambio_rige: "El cambio rige",
-  importe: "Importe", foto: "Foto", cuenta_mp: "Cuenta", cobro_activo: "Cobro activado", permisos: "Permisos", fecha_vencimiento: "Vencimiento", anulada: "Anulada", medio: "Medio", fecha: "Fecha",
+  importe: "Importe", foto: "Foto", cuenta_mp: "Cuenta", cobro_activo: "Cobro activado", ganadores: "Ganadores", activo: "Activado", dia: "Día", hora: "Hora", publicar: "Se publica solo", titulo: "Título", texto: "Texto", instagram: "Enlace", publicada: "Publicada", noticias_boton: "Texto del botón", noticias_enlace: "Instagram de la peña", permisos: "Permisos", fecha_vencimiento: "Vencimiento", anulada: "Anulada", medio: "Medio", fecha: "Fecha",
 };
 const VACIO: Record<string, string> = { foto: "sin foto", categoria_proxima_id: "ninguna", dia_vencimiento: "el general", alta_cobra_hasta_dia: "siempre" };
 const mes = (s: string) => { const [m, a] = s.split("/").map(Number); return periodo(m, a); };
@@ -35,6 +35,16 @@ function titulo(c: Cambio) {
     case "ficha_quitada": return `Ficha quitada: ${c.sujeto}`;
     case "mercado_pago_conectado": return "Mercado Pago conectado";
     case "mercado_pago_desconectado": return "Mercado Pago desconectado";
+    case "sorteo_realizado": return `Sorteo hecho: ${c.sujeto}`;
+    case "sorteo_publicado": return `Sorteo publicado: ${c.sujeto}`;
+    case "sorteo_ocultado": return `Sorteo quitado de la sección: ${c.sujeto}`;
+    case "sorteo_eliminado": return `Sorteo eliminado: ${c.sujeto}`;
+    case "sorteo_sin_participantes": return `Sorteo sin participantes: ${c.sujeto}`;
+    case "sorteo_automatico": return "Sorteo automático";
+    case "noticia_alta": return `Noticia nueva: ${c.sujeto}`;
+    case "noticia": return `Noticia: ${c.sujeto}`;
+    case "noticia_baja": return `Noticia eliminada: ${c.sujeto}`;
+    case "noticias_boton": return "Botón de las noticias";
     case "administrador_baja": return `Dejó de administrar: ${c.sujeto}`;
     default: return "Cambio";
   }
@@ -63,6 +73,7 @@ export function ListaCambios({ afiliado, origen }: { afiliado?: string; origen?:
     if (k === "numero_afiliado") return numeroSocio(Number(v));
     if (k === "foto") return "nueva";
     if (k === "permisos") return (v as string[]).map((p) => PERMISOS.find((x) => x.clave === p)?.nombre ?? p).join(", ") || "solo ver";
+    if (k === "ganadores") return (v as string[]).join("; ");
     if (Array.isArray(v)) return v.length ? v.join(", ") : "ninguno";
     return typeof v === "boolean" ? (v ? "sí" : "no") : String(v);
   };

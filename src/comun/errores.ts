@@ -48,6 +48,15 @@ const TEXTOS: Record<string, string> = {
   mp_sin_configurar: "Falta que la administración general registre la app en Mercado Pago.",
   debitos_activos: "Hay afiliados con débito automático en esta cuenta. Primero tienen que darlo de baja, porque si no se les seguiría cobrando sin que la app lo vea.",
   cobros_abiertos: "Hay pagos en curso en esta cuenta. Esperá a que terminen y volvé a intentar.",
+  sorteo_sin_categorias: "Elegí al menos una categoría.",
+  sorteo_sin_premios: "Cada categoría elegida necesita al menos un premio.",
+  sorteo_inexistente: "Ese sorteo ya no existe. Actualizá la página.",
+  sorteo_publicado: "Este sorteo está publicado. Quitalo de Sorteos para poder cambiarlo.",
+  sorteo_hecho: "Este sorteo ya se hizo. Actualizá la página para ver a los ganadores.",
+  sorteo_sin_hacer: "Primero hay que sortear.",
+  sin_participantes: "Hoy no hay nadie que cumpla las condiciones. Revisá las categorías y quiénes participan.",
+  noticia_inexistente: "Esa noticia ya no existe. Actualizá la página.",
+  enlace_invalido: "Ese enlace no es de Instagram. Copialo desde la publicación y pegalo entero.",
   pago_inexistente: "No encontramos ese pago en tu cuenta.",
 };
 export class ErrorApp extends Error {

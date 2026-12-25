@@ -2,7 +2,7 @@
 // usuario del token, así que llamar a esta función sin ser administrador no sirve.
 import { cancelarOrden, intentarAjuste } from "../_shared/procesar.ts";
 import { type ContextoUsuario, ErrorNegocio } from "../_shared/tipos.ts";
-import { entero, fecha, importe, rutaFoto, uuid } from "../_shared/validar.ts";
+import { enlaceInstagram, entero, fecha, importe, rutaFoto, uuid } from "../_shared/validar.ts";
 
 const objeto = (v: unknown) => {
   if (typeof v !== "object" || v === null || Array.isArray(v)) throw new ErrorNegocio("datos_invalidos", 400);
@@ -15,6 +15,11 @@ const correo = (v: unknown) => {
   return texto(v);
 };
 const opcional = (v: unknown, desde: number, hasta: number) => (v === null || v === "" ? null : entero(v, desde, hasta));
+/** Qué se sortea en cada categoría. Sin categoría participan todas juntas. */
+const grupos = (v: unknown) => (Array.isArray(v) ? v : []).slice(0, 100).map(objeto).map((g) => ({
+  categoria_id: g.categoria_id ? uuid(g.categoria_id) : null, participan: texto(g.participan),
+  premios: (Array.isArray(g.premios) ? g.premios : []).slice(0, 51).map(texto),
+}));
 
 const CAMPOS: Record<string, (v: unknown) => unknown> = {
   nombre: texto, apellido: texto, email: correo, numero_afiliado: (v) => entero(v, 1, 999_999), fecha_alta: fecha,
@@ -90,6 +95,45 @@ export async function administracion(ctx: ContextoUsuario, c: Record<string, unk
       return { ok: true };
     case "quitar_administrador":
       await ctx.rpc("quitar_administrador", { p_admin, p_user: uuid(c.user_id) });
+      return { ok: true };
+    case "guardar_sorteo": {
+      const d = objeto(c.datos);
+      return { id: await ctx.rpc<string>("guardar_sorteo", { p_admin, p_sorteo: c.sorteo_id ? uuid(c.sorteo_id) : null, p_datos: { nombre: texto(d.nombre), detalle: texto(d.detalle), grupos: grupos(d.grupos) } }) };
+    }
+    case "sortear":
+      await ctx.rpc("sortear", { p_admin, p_sorteo: uuid(c.sorteo_id), p_repetir: c.repetir === true });
+      return { ok: true };
+    case "publicar_sorteo":
+      await ctx.rpc("publicar_sorteo", { p_admin, p_sorteo: uuid(c.sorteo_id), p_publicar: c.publicar === true });
+      return { ok: true };
+    case "quitar_sorteo":
+      await ctx.rpc("quitar_sorteo", { p_admin, p_sorteo: uuid(c.sorteo_id) });
+      return { ok: true };
+    case "sorteo_automatico": {
+      const d = objeto(c.datos);
+      await ctx.rpc("guardar_sorteo_automatico", {
+        p_admin,
+        p_datos: {
+          activo: d.activo === true, nombre: texto(d.nombre), detalle: texto(d.detalle), dia: entero(d.dia, 1, 31), hora: entero(d.hora, 0, 23),
+          publicar: d.publicar === true, grupos: grupos(d.grupos),
+        },
+      });
+      return { ok: true };
+    }
+    case "guardar_noticia": {
+      const d = objeto(c.datos);
+      return {
+        id: await ctx.rpc<string>("guardar_noticia", {
+          p_admin, p_noticia: c.noticia_id ? uuid(c.noticia_id) : null,
+          p_datos: { titulo: texto(d.titulo), texto: texto(d.texto), instagram: enlaceInstagram(d.instagram), publicada: d.publicada === true },
+        }),
+      };
+    }
+    case "quitar_noticia":
+      await ctx.rpc("quitar_noticia", { p_admin, p_noticia: uuid(c.noticia_id) });
+      return { ok: true };
+    case "boton_noticias":
+      await ctx.rpc("guardar_boton_noticias", { p_admin, p_boton: texto(c.boton), p_enlace: enlaceInstagram(c.enlace) });
       return { ok: true };
     default:
       throw new ErrorNegocio("accion_invalida", 400);

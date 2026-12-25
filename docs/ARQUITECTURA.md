@@ -64,11 +64,27 @@ El service worker guarda solo archivos de la app. Cuotas, pagos y datos personal
 ## Permisos de la administración
 
 - `hacer_administrador('correo')` crea la **administración general**: puede todo, da los permisos y no se puede quitar desde el panel. No necesita ficha ni número de afiliado.
-- El resto se suma desde Administrar, Permisos. Siempre ven afiliados, fichas, cuotas, pagos y deudas; lo que pueden cambiar depende de sus bloques (`administradores.permisos`): `pagos`, `vencimientos`, `cuotas`, `importes`, `categorias`, `fichas`, `solicitudes`, `reglas`, `cambios`, `mercado_pago`. Cada función SQL lo exige con `exigir_permiso`; la pantalla solo oculta lo que no corresponde.
+- El resto se suma desde Administrar, Permisos. Siempre ven afiliados, fichas, cuotas, pagos y deudas; lo que pueden cambiar depende de sus bloques (`administradores.permisos`): `pagos`, `vencimientos`, `cuotas`, `importes`, `categorias`, `fichas`, `solicitudes`, `reglas`, `cambios`, `mercado_pago`, `sorteos`, `noticias`. Cada función SQL lo exige con `exigir_permiso`; la pantalla solo oculta lo que no corresponde.
 - Para un bloque nuevo: sumarlo a la restricción de `administradores.permisos` (migración) y a `src/comun/permisos.ts`.
 - `categorias.cobro_activo`: apagado, no se emiten cuotas ni se inician débitos de esa categoría. Los débitos ya autorizados siguen. Al activarlo se emite la cuota del mes en curso.
 - `mercado_pago`: conectar la cuenta que cobra. La general lo habilita, ve el estado y puede desconectar, pero no conecta.
 - `cambios.de_general`: lo que hace la administración general lo ve solo ella, aunque otra persona tenga el historial.
+
+## Sorteos
+
+- El sorteo se resuelve en la base (`realizar_sorteo`), con azar criptográfico. El navegador nunca manda ganadores.
+- Participan solo afiliaciones activas. `al_dia` excluye a quien tenga una cuota vencida sin pagar, también si el pago todavía se está acreditando.
+- Cada premio tiene un ganador y nadie gana dos veces en el mismo sorteo. Si faltan participantes, el premio queda vacante.
+- Los ganadores son una copia: no cambian si después cambia la ficha.
+- Estados: `borrador`, `sorteado`, `publicado`. Los afiliados ven solo los publicados. Un sorteo publicado no se puede volver a sortear sin quitarlo antes.
+- Cada sorteo hecho, repetido o eliminado queda en `cambios` con sus ganadores.
+- `sorteo_automatico` guarda las opciones y la fecha del próximo. La tarea `sorteo-automatico` de pg_cron revisa cada hora. No depende de ningún secreto.
+
+## Social
+
+`noticias` guarda texto simple, sin HTML. Los enlaces solo pueden ir a Instagram; lo verifican la función y la base. El texto del botón y el enlace general están en `configuracion`.
+
+Sorteos y Social las ven los afiliados que no están dados de baja y la administración (`es_miembro`).
 
 ## Imágenes
 

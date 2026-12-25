@@ -11,6 +11,7 @@ export function Marco() {
   // Cada función nueva de la peña suma acá su sección.
   const secciones = [
     ...(ficha ? [["/", "Inicio"], ["/cuotas", "Cuotas"]] : []),
+    ...(ficha || esAdmin ? [["/sorteos", "Sorteos"], ["/social", "Social"]] : []),
     ...(esAdmin ? [["/admin", "Administrar"]] : []),
   ];
   return <div className="flex min-h-dvh flex-col">
@@ -25,6 +26,6 @@ export function Marco() {
         <button type="button" className="min-h-11 underline decoration-papel/40 underline-offset-4 hover:decoration-papel" onClick={() => supabase.auth.signOut({ scope: "local" })}>Salir</button>
       </div>
     </header>
-    <main className="mx-auto w-full max-w-5xl grow overflow-x-clip px-5 pt-8 pb-28 sm:pb-16"><Outlet /></main>
+    <main className="mx-auto w-full max-w-5xl grow overflow-x-clip px-5 pt-8 pb-28 min-[60rem]:pb-16"><Outlet /></main>
   </div>;
 }
