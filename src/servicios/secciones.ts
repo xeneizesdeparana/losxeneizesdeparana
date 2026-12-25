@@ -37,6 +37,6 @@ export async function leerNoticias(todas = false) {
   if (n.error ?? a.error) throw n.error ?? a.error;
   return { noticias: n.data as Noticia[], ajustes: a.data as AjustesNoticias };
 }
-export const guardarNoticia = (noticia_id: string | null, datos: Pick<Noticia, "titulo" | "texto" | "instagram" | "publicada">) => accion<{ id: string }>("guardar_noticia", { noticia_id, datos });
+export const guardarNoticia = (noticia_id: string | null, datos: Pick<Noticia, "titulo" | "texto" | "instagram" | "publicada" | "donar">) => accion<{ id: string }>("guardar_noticia", { noticia_id, datos });
 export const quitarNoticia = (noticia_id: string) => accion("quitar_noticia", { noticia_id });
 export const guardarBotonNoticias = (boton: string, enlace: string) => accion("boton_noticias", { boton, enlace });

@@ -47,7 +47,7 @@ La página de retorno solo pregunta al backend, que repite los pasos 2 a 4. Los 
 | `src/paginas/admin` | Panel: seguimiento, solicitudes y ficha |
 | `src/servicios` | Llamadas a Supabase, pagos y suscripciones |
 | `supabase/migrations` | Tablas, RLS y reglas de cobro |
-| `supabase/functions` | `pago-manual`, `suscripcion`, `estado-pago`, `mp-webhook`, `mantenimiento`, `administracion`, `mi-afiliacion` |
+| `supabase/functions` | `pago-manual`, `donar`, `suscripcion`, `estado-pago`, `mp-webhook`, `mantenimiento`, `administracion`, `mi-afiliacion` |
 | `tests` | Pruebas; ahí la API de Mercado Pago es un doble, nunca en la app |
 
 El service worker guarda solo archivos de la app. Cuotas, pagos y datos personales nunca se guardan para uso sin conexión.
@@ -83,6 +83,13 @@ El service worker guarda solo archivos de la app. Cuotas, pagos y datos personal
 ## Social
 
 `noticias` guarda texto simple, sin HTML. Los enlaces solo pueden ir a Instagram; lo verifican la función y la base. El texto del botón y el enlace general están en `configuracion`.
+
+### Donaciones
+
+- `noticias.donar` activa el botón en cada noticia. Se muestra solo si hay una cuenta conectada (`se_puede_donar`).
+- La función `donar` crea la orden con el importe elegido y consulta su estado. Comparte con las cuotas la creación del checkout, el webhook y la conciliación; la referencia `donacion-…` decide a qué tabla va.
+- Se guardan en `donaciones`, sin relación con `cuotas` ni `pagos`. Eliminar la noticia o la ficha no borra el registro del dinero.
+- Cada persona ve las suyas; en el panel, el bloque `pagos`.
 
 Sorteos y Social las ven los afiliados que no están dados de baja y la administración (`es_miembro`).
 

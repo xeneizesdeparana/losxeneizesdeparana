@@ -13,6 +13,8 @@ enable_signup = true
 verify_jwt = false
 [functions.suscripcion]
 verify_jwt = false
+[functions.donar]
+verify_jwt = false
 [functions.estado-pago]
 verify_jwt = false
 [functions.mi-afiliacion]

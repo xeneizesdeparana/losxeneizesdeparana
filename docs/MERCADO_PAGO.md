@@ -29,6 +29,10 @@ Fuentes:
 
 **A comprobar con cuentas de prueba antes de cobrar**, porque la documentación no lo dice: que una misma aplicación sirva para las dos modalidades con permisos OAuth, y que los avisos de la cuenta conectada lleguen al webhook de la aplicación. Si un aviso no llega, el pago se actualiza al volver a la app o con la tarea diaria.
 
+## Donaciones
+
+Usan Checkout Pro igual que el pago manual, con el importe que elige cada persona. La app no pone mínimo, pero cada medio de pago puede tener el suyo y Mercado Pago no publica uno general para Checkout Pro ([montos por medio](https://www.mercadopago.com.ar/ayuda/Cu-l-es-el-monto-m-nimo-y-m-xi_620)). Probar con montos bajos en la cuenta de prueba.
+
 ## Depende de tu cuenta
 
 - La cuenta que cobra necesita la identidad verificada.

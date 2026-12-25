@@ -125,7 +125,7 @@ export async function administracion(ctx: ContextoUsuario, c: Record<string, unk
       return {
         id: await ctx.rpc<string>("guardar_noticia", {
           p_admin, p_noticia: c.noticia_id ? uuid(c.noticia_id) : null,
-          p_datos: { titulo: texto(d.titulo), texto: texto(d.texto), instagram: enlaceInstagram(d.instagram), publicada: d.publicada === true },
+          p_datos: { titulo: texto(d.titulo), texto: texto(d.texto), instagram: enlaceInstagram(d.instagram), publicada: d.publicada === true, donar: d.donar === true },
         }),
       };
     }

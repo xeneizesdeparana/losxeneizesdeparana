@@ -13,6 +13,7 @@ import { DetalleAfiliado } from "./paginas/admin/DetalleAfiliado.tsx";
 import { PanelMercadoPago } from "./paginas/admin/MercadoPago.tsx";
 import { PanelPermisos } from "./paginas/admin/Permisos.tsx";
 import { PanelReglas } from "./paginas/admin/PanelReglas.tsx";
+import { PanelDonaciones } from "./paginas/admin/Donaciones.tsx";
 import { PanelNoticias } from "./paginas/admin/Noticias.tsx";
 import { PanelSorteos } from "./paginas/admin/Sorteos.tsx";
 import { SeguimientoCuotas } from "./paginas/admin/SeguimientoCuotas.tsx";
@@ -21,7 +22,7 @@ import { MiCategoria } from "./paginas/MiCategoria.tsx";
 import { Cuotas } from "./paginas/Cuotas.tsx";
 import { Inicio } from "./paginas/Inicio.tsx";
 import { Pagar } from "./paginas/Pagar.tsx";
-import { ResultadoDebito, ResultadoPago } from "./paginas/Resultado.tsx";
+import { ResultadoDebito, ResultadoDonacion, ResultadoPago } from "./paginas/Resultado.tsx";
 import { Social } from "./paginas/Social.tsx";
 import { Sorteos } from "./paginas/Sorteos.tsx";
 import { ProveedorSesion, SoloConSesion } from "./sesion/Sesion.tsx";
@@ -30,7 +31,7 @@ import { ProveedorSesion, SoloConSesion } from "./sesion/Sesion.tsx";
 // "?retorno=…" y acá se traduce a una ruta interna. Todo lo demás que agregue
 // Mercado Pago a la dirección se descarta sin leerlo.
 const q = new URLSearchParams(location.search);
-const destino = { pago: `/resultado/${encodeURIComponent(q.get("id") ?? "")}`, suscripcion: "/debito", clave: "/nueva-clave", registro: "/", mercadopago: `/admin/mercado-pago?r=${encodeURIComponent(q.get("r") ?? "")}` }[q.get("retorno") ?? ""];
+const destino = { pago: `/resultado/${encodeURIComponent(q.get("id") ?? "")}`, donacion: `/donacion/${encodeURIComponent(q.get("id") ?? "")}`, suscripcion: "/debito", clave: "/nueva-clave", registro: "/", mercadopago: `/admin/mercado-pago?r=${encodeURIComponent(q.get("r") ?? "")}` }[q.get("retorno") ?? ""];
 if (destino) {
   const codigo = ["clave", "registro"].includes(q.get("retorno")!) ? q.get("code") : null; // lo canjea supabase-js
   history.replaceState(null, "", `${location.pathname}${codigo ? `?code=${encodeURIComponent(codigo)}` : ""}#${destino}`);
@@ -51,6 +52,7 @@ createRoot(document.getElementById("raiz")!).render(<StrictMode>
           <Route path="/cuotas" element={<Cuotas />} />
           <Route path="/cuotas/pagar" element={<Pagar />} />
           <Route path="/resultado/:id" element={<ResultadoPago />} />
+          <Route path="/donacion/:id" element={<ResultadoDonacion />} />
           <Route path="/debito" element={<ResultadoDebito />} />
         </Route>
         <Route element={<SoloMiembros />}>
@@ -63,6 +65,7 @@ createRoot(document.getElementById("raiz")!).render(<StrictMode>
           <Route path="categorias" element={<Con permiso={["categorias", "importes"]}><Categorias /></Con>} />
           <Route path="sorteos" element={<Con permiso={["sorteos"]}><PanelSorteos /></Con>} />
           <Route path="social" element={<Con permiso={["noticias"]}><PanelNoticias /></Con>} />
+          <Route path="donaciones" element={<Con permiso={["pagos"]}><PanelDonaciones /></Con>} />
           <Route path="mercado-pago" element={<Con permiso={["mercado_pago"]}><PanelMercadoPago /></Con>} />
           <Route path="reglas" element={<Con permiso={["reglas"]}><PanelReglas /></Con>} />
           <Route path="cambios" element={<Con permiso={["cambios"]}><Cambios /></Con>} />

@@ -59,5 +59,10 @@ export interface Sorteo extends DatosSorteo {
 export interface SorteoAutomatico extends DatosSorteo { activo: boolean; dia: number; hora: number; publicar: boolean; proximo: string | null }
 export type ConteoSorteo = Record<string, { al_dia: number; todos: number }>;
 
-export interface Noticia { id: string; titulo: string; texto: string; instagram: string | null; publicada: boolean; fecha_creacion: string; fecha_publicacion: string | null }
+export interface Noticia { id: string; titulo: string; texto: string; instagram: string | null; publicada: boolean; donar: boolean; fecha_creacion: string; fecha_publicacion: string | null }
 export interface AjustesNoticias { noticias_boton: string; noticias_enlace: string | null }
+export interface Donacion {
+  id: string; noticia: string; nombre: string; apellido: string; numero_afiliado: number; importe: number; estado: EstadoPago;
+  identificador_pago: string | null; fecha_creacion: string; fecha_confirmacion: string | null;
+}
+export interface ResumenDonacion { noticia_id: string | null; noticia: string; total: number; cantidad: number }

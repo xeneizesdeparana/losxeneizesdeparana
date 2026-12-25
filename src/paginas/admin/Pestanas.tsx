@@ -9,6 +9,7 @@ export function Pestanas() {
     ["/admin/categorias", "Categorías", puede("categorias", "importes")],
     ["/admin/sorteos", "Sorteos", puede("sorteos")],
     ["/admin/social", "Social", puede("noticias")],
+    ["/admin/donaciones", "Donaciones", puede("pagos")],
     ["/admin/mercado-pago", "Mercado Pago", puede("mercado_pago")],
     ["/admin/reglas", "Reglas", puede("reglas")],
     ["/admin/cambios", "Cambios", puede("cambios")],

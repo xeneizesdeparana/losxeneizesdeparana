@@ -44,7 +44,7 @@ const TEXTOS: Record<string, string> = {
   ficha_con_movimientos: "Esta ficha tiene pagos o débitos registrados, así que no se puede quitar. Podés darla de baja.",
   foto_invalida: "No pudimos usar esa foto. Probá con otra.",
   foto_no_subida: "No pudimos subir la foto. Revisá tu conexión e intentá de nuevo.",
-  cobro_no_conectado: "Por ahora no se puede pagar por la app. Consultá con la administración otras formas de pago.",
+  cobro_no_conectado: "Por ahora no se puede pagar por la app. Consultá con la administración.",
   mp_sin_configurar: "Falta que la administración general registre la app en Mercado Pago.",
   debitos_activos: "Hay afiliados con débito automático en esta cuenta. Primero tienen que darlo de baja, porque si no se les seguiría cobrando sin que la app lo vea.",
   cobros_abiertos: "Hay pagos en curso en esta cuenta. Esperá a que terminen y volvé a intentar.",
@@ -56,6 +56,8 @@ const TEXTOS: Record<string, string> = {
   sorteo_sin_hacer: "Primero hay que sortear.",
   sin_participantes: "Hoy no hay nadie que cumpla las condiciones. Revisá las categorías y quiénes participan.",
   noticia_inexistente: "Esa noticia ya no existe. Actualizá la página.",
+  donacion_no_disponible: "Esta noticia ya no recibe donaciones.",
+  donacion_rechazada: "Mercado Pago no aceptó la donación. Puede que el monto sea muy bajo: probá con uno mayor.",
   enlace_invalido: "Ese enlace no es de Instagram. Copialo desde la publicación y pegalo entero.",
   pago_inexistente: "No encontramos ese pago en tu cuenta.",
 };

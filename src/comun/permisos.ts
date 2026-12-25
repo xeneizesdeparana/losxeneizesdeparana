@@ -1,7 +1,7 @@
 // Bloques que la administración general puede habilitar. Cada uno se verifica en la
 // base (exigir_permiso); acá solo se decide qué mostrar.
 export const PERMISOS = [
-  { clave: "pagos", nombre: "Registrar pagos", detalle: "Cargar y deshacer pagos en efectivo o transferencia." },
+  { clave: "pagos", nombre: "Registrar pagos", detalle: "Cargar y deshacer pagos en efectivo o transferencia, y ver las donaciones." },
   { clave: "vencimientos", nombre: "Vencimientos", detalle: "Cambiar cuándo vence una cuota y el día de cada persona." },
   { clave: "cuotas", nombre: "Ajustar cuotas", detalle: "Cambiar el importe de una cuota, anularla o agregar otra." },
   { clave: "importes", nombre: "Importes de las categorías", detalle: "Cargar los importes y activar o desactivar su cobro." },

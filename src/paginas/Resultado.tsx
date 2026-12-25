@@ -3,6 +3,7 @@ import { Link, useParams } from "react-router-dom";
 import { mensaje } from "../comun/errores.ts";
 import { mayuscula, periodo, pesos } from "../comun/formato.ts";
 import { useDatos } from "../datos/Datos.tsx";
+import { consultarDonacion, type EstadoDonacion } from "../servicios/donaciones.ts";
 import { consultarPago } from "../servicios/pagos.ts";
 import { sincronizarDebito } from "../servicios/suscripciones.ts";
 import type { EstadoSuscripcion, ResumenPago } from "../tipos.ts";
@@ -62,6 +63,30 @@ export function ResultadoPago() {
       {impaga && <Link className="boton boton-lleno" to={`/cuotas/pagar?cuota=${p.cuota_id}`}>Intentar de nuevo</Link>}
       <Link className={`boton ${impaga ? "boton-linea" : "boton-lleno"}`} to="/cuotas">Ver mis cuotas</Link>
     </div>
+  </div>;
+}
+
+function textoDonacion(d: EstadoDonacion, buscando: boolean): [string, string] {
+  switch (d.estado) {
+    case "aprobado": return ["Gracias por donar", "Mercado Pago confirmó tu donación a la peña."];
+    case "en_proceso": return ["Donación en proceso", "Mercado Pago la está acreditando. Si elegiste efectivo, pagá el cupón antes de que venza."];
+    case "rechazado": return ["La donación no pasó", "No se cobró nada. Podés probar con otro medio de pago u otro monto."];
+    case "cancelado": return ["Donación cancelada", "No se cobró nada."];
+    case "creado": return buscando ? ["Confirmando la donación", "Estamos consultando a Mercado Pago. No cierres esta pantalla."] : ["La donación no se completó", "Mercado Pago no registra el pago. Si lo hiciste recién, se va a confirmar solo en unos minutos."];
+    case "observado": return ["Donación en revisión", "Recibimos el pago, pero no coincide con el monto elegido. La administración lo va a revisar."];
+    default: return ["Donación devuelta", "El dinero volvió a tu medio de pago."];
+  }
+}
+
+export function ResultadoDonacion() {
+  const { id = "" } = useParams();
+  const { dato: d, error, buscando } = useConsulta(() => consultarDonacion(id), (x) => x.estado !== "creado", id);
+  const [titulo, texto] = error ? ["No pudimos consultar la donación", error] : d ? textoDonacion(d, buscando) : ["Confirmando la donación", "Estamos consultando a Mercado Pago."];
+  return <div className="max-w-xl pt-4" aria-live="polite" aria-busy={buscando}>
+    <h1 className="titulo text-4xl sm:text-5xl">{titulo}</h1>
+    {d && <p className="mt-3 font-semibold wrap-anywhere">{pesos(d.importe)}, {d.noticia}</p>}
+    <p className="mt-2">{texto}</p>
+    <div className="mt-8"><Link to="/social" className="boton boton-lleno">Volver a Social</Link></div>
   </div>;
 }
 

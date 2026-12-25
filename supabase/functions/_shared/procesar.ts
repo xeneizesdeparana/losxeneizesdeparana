@@ -2,17 +2,60 @@
 // tarea diaria pasan todos por acá: siempre se consulta el estado real en la API
 // y recién después se actualiza la base.
 import { type Cobro, ErrorMercadoPago, type MercadoPago } from "./mercadopago.ts";
-import type { Contexto } from "./tipos.ts";
+import { type Contexto, ErrorNegocio } from "./tipos.ts";
 
 const numero = (v: unknown) => (v === undefined || v === null || v === "" ? null : Number(v));
 const masReciente = (...fechas: (string | undefined)[]) =>
   fechas.filter((f): f is string => !!f).sort((a, b) => Date.parse(b) - Date.parse(a))[0] ?? null;
 
+const MINUTOS_ORDEN = 60;
+
+/** Crea la orden de Checkout Pro y devuelve la dirección para pagar. La usan cuotas y donaciones. */
+export async function abrirCheckout(ctx: Contexto, o: {
+  /** Clave de idempotencia: el id del registro que ya está en la base. */
+  clave: string; referencia: string; importe: number; email: string; titulo: string; retorno: string; rechazo: string;
+  registrar: (orden: string, url: string, minutos: number) => Promise<unknown>; descartar: (detalle: string) => Promise<unknown>;
+}): Promise<string> {
+  const importe = Number(o.importe).toFixed(2);
+  try {
+    const orden = await ctx.checkout.crearOrden({
+      type: "online",
+      processing_mode: "manual",
+      capture_mode: "automatic_async",
+      total_amount: importe,
+      external_reference: o.referencia,
+      expiration_time: `PT${MINUTOS_ORDEN}M`,
+      payer: { email: o.email },
+      items: [{ title: o.titulo, quantity: 1, unit_price: importe }],
+      config: {
+        online: {
+          success_url: o.retorno,
+          failure_url: o.retorno,
+          pending_url: o.retorno,
+          // El regreso automático necesita una dirección pública con HTTPS.
+          ...(ctx.appUrl.startsWith("https://") ? { auto_return: "approved" } : {}),
+        },
+      },
+    }, o.clave);
+    if (!orden.id || !orden.checkout_url) throw new Error("La orden llegó sin checkout_url");
+    await o.registrar(orden.id, orden.checkout_url, MINUTOS_ORDEN);
+    return orden.checkout_url;
+  } catch (e) {
+    if (e instanceof ErrorMercadoPago && e.esRechazo) {
+      await o.descartar(e.detalle);
+      console.error("Orden rechazada:", e.message);
+      throw new ErrorNegocio(o.rechazo, 502);
+    }
+    throw e; // Sin respuesta clara: el próximo intento repite la misma clave de idempotencia.
+  }
+}
+
 export async function sincronizarOrden(ctx: Contexto, id: string): Promise<string> {
   const o = await ctx.checkout.obtenerOrden(id);
   const pagos = o.transactions?.payments ?? [];
   const pago = pagos.find((p) => p.status === "processed") ?? pagos.at(-1);
-  return ctx.rpc<string>("aplicar_orden", {
+  // La referencia la pone la base al crear el registro y dice de qué se trata.
+  return ctx.rpc<string>(o.external_reference?.startsWith("donacion-") ? "aplicar_donacion" : "aplicar_orden", {
     p_orden: o.id,
     p_referencia: o.external_reference ?? null,
     p_estado: o.status,
