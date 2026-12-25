@@ -23,6 +23,6 @@ export const importe = (v: unknown) => {
 /** null quita la foto. Que el archivo exista y sea de esa persona lo verifica la base. */
 export const rutaFoto = (v: unknown) => {
   if (v === null) return null;
-  if (typeof v !== "string" || !/^[0-9a-f-]{36}\/[0-9a-f-]{36}\.jpg$/.test(v)) throw new ErrorNegocio("foto_invalida", 400);
+  if (typeof v !== "string" || !/^[0-9a-f-]{36}\/[0-9a-f-]{36}\.webp$/.test(v)) throw new ErrorNegocio("foto_invalida", 400);
   return v;
 };

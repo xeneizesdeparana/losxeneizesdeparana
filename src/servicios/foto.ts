@@ -11,9 +11,9 @@ export async function enlaceFoto(ruta: string) {
 
 /** Sube la foto con nombre nuevo, la asigna con "guardar" y recién ahí borra la anterior. */
 export async function reemplazarFoto(userId: string, imagen: Blob | null, anterior: string | null, guardar: (ruta: string | null) => Promise<unknown>) {
-  const ruta = imagen && `${userId}/${crypto.randomUUID()}.jpg`;
+  const ruta = imagen && `${userId}/${crypto.randomUUID()}.webp`;
   if (imagen && ruta) {
-    const { error } = await fotos().upload(ruta, imagen, { contentType: "image/jpeg" });
+    const { error } = await fotos().upload(ruta, imagen, { contentType: "image/webp" });
     if (error) throw new ErrorApp("foto_no_subida");
   }
   try { await guardar(ruta); } catch (e) { if (ruta) await fotos().remove([ruta]); throw e; }

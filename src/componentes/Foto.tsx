@@ -1,4 +1,5 @@
 import { type ChangeEvent, type KeyboardEvent, type PointerEvent, useCallback, useEffect, useRef, useState } from "react";
+import { aWebp } from "../comun/webp.ts";
 import { useAccion } from "../datos/accion.ts";
 import { enlaceFoto, reemplazarFoto } from "../servicios/foto.ts";
 import type { Afiliado } from "../tipos.ts";
@@ -70,9 +71,7 @@ function Recorte({ imagen, a, guardar, cerrar }: { imagen: ImageBitmap; a: Afili
     setCentro((c) => limitar({ x: c.x + d[0], y: c.y + d[1] }));
   }
   const subir = () => hacer(async () => {
-    // Al redibujarla se descartan los datos ocultos de la foto, como la ubicación.
-    const jpg = await new Promise<Blob | null>((ok) => lienzo.current!.toBlob(ok, "image/jpeg", 0.88));
-    await reemplazarFoto(a.user_id, jpg, a.foto, guardar);
+    await reemplazarFoto(a.user_id, await aWebp(lienzo.current!), a.foto, guardar);
     dialogo.current?.close();
   });
   return <dialog ref={dialogo} className="dialogo" aria-labelledby="t-foto" onClose={cerrar}>

@@ -9,6 +9,8 @@ export default defineConfig(({ mode }) => {
   return {
     // En GitHub Pages el sitio vive en /REPOSITORIO/. El workflow define BASE_PATH.
     base: process.env.BASE_PATH || "/",
+    // Trae un archivo .wasm que el servidor de desarrollo tiene que servir tal cual.
+    optimizeDeps: { exclude: ["@jsquash/webp"] },
     plugins: [
       react(),
       tailwindcss(),

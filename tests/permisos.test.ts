@@ -113,7 +113,7 @@ describe("cobro por categoría", () => {
 describe("foto de perfil", () => {
   it("cada persona sube y elige solo la suya; la administración la ve", async () => {
     const a = await e.afiliado(), b = await e.afiliado(), t = await conPermisos("pagos");
-    const ruta = (id: string) => `${id}/${crypto.randomUUID()}.jpg`, propia = ruta(a.userId), ajena = ruta(b.userId);
+    const ruta = (id: string) => `${id}/${crypto.randomUUID()}.webp`, propia = ruta(a.userId), ajena = ruta(b.userId);
     const subir = (r: string) => `insert into storage.objects(bucket_id,name) values ('fotos','${r}')`;
     await e.como(a.userId, subir(propia));
     await expect(e.como(a.userId, subir(ajena))).rejects.toThrow(/row-level security/);
@@ -122,6 +122,7 @@ describe("foto de perfil", () => {
     await foto(a, propia);
     await expect(foto(a, ajena)).rejects.toThrow("foto_invalida");
     await expect(foto(a, ruta(a.userId))).rejects.toThrow("foto_invalida");
+    await expect(foto(a, propia.replace(".webp", ".jpg"))).rejects.toThrow("foto_invalida");
     await expect(foto(a, "https://otro.test/x.jpg")).rejects.toThrow("foto_invalida");
     expect(await e.como(a.userId, "select 1 from storage.objects")).toHaveLength(1);
     expect((await e.como(t.userId, "select 1 from storage.objects")).length).toBeGreaterThan(1);

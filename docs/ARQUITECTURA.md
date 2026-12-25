@@ -70,6 +70,10 @@ El service worker guarda solo archivos de la app. Cuotas, pagos y datos personal
 - `mercado_pago`: conectar la cuenta que cobra. La general lo habilita, ve el estado y puede desconectar, pero no conecta.
 - `cambios.de_general`: lo que hace la administración general lo ve solo ella, aunque otra persona tenga el historial.
 
+## Imágenes
+
+Toda imagen que se suba (perfil, y a futuro carrusel u otras) se convierte con `aWebp()` de `src/comun/webp.ts`, y su espacio de Storage solo acepta `image/webp`. Safari no puede crear WebP: ahí se descarga un conversor. Los íconos de instalación siguen en PNG porque iPhone lo exige.
+
 ## Foto de perfil
 
-Va al espacio privado `fotos` de Storage, en `{user_id}/{uuid}.jpg`, recortada a 3:4 (600 × 800) y sin datos ocultos. `afiliados.foto` guarda la ruta; la base verifica que exista y sea de esa persona. Se muestra con enlaces que vencen en una hora. Es la imagen prevista para el carnet, todavía sin desarrollar.
+Va al espacio privado `fotos` de Storage, en `{user_id}/{uuid}.webp`, recortada a 3:4 (600 × 800) y sin datos ocultos. `afiliados.foto` guarda la ruta; la base verifica que exista y sea de esa persona. Se muestra con enlaces que vencen en una hora. Es la imagen prevista para el carnet, todavía sin desarrollar.
