@@ -68,3 +68,7 @@ export interface Donacion {
 export interface ResumenDonacion { noticia_id: string | null; noticia: string; total: number; cantidad: number }
 /** Los ve la propia persona y quien administra fichas o solicitudes. */
 export interface Personales { dni: string | null; fecha_nacimiento: string | null; telefono: string | null; domicilio: string | null }
+export interface Negocio { /** Ruta en el espacio público de imágenes. */ logo: string | null; nombre: string; descuento: string; direccion: string }
+export interface Beneficio { id: string; titulo: string; detalle: string; /** null: todas. */ categorias: string[] | null; negocios: Negocio[]; publicado: boolean }
+/** "provisoria-N" es un dibujo que viene con la app. */
+export interface FotoCarrusel { foto: string; texto: string }

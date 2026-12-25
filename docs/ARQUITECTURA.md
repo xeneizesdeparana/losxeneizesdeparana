@@ -65,7 +65,7 @@ El service worker guarda solo archivos de la app. Cuotas, pagos y datos personal
 ## Permisos de la administración
 
 - `hacer_administrador('correo')` crea la **administración general**: puede todo, da los permisos y no se puede quitar desde el panel. No necesita ficha ni número de afiliado.
-- El resto se suma desde Administrar, Permisos. Siempre ven afiliados, fichas, cuotas, pagos y deudas; lo que pueden cambiar depende de sus bloques (`administradores.permisos`): `pagos`, `vencimientos`, `cuotas`, `importes`, `categorias`, `fichas`, `solicitudes`, `reglas`, `cambios`, `mercado_pago`, `sorteos`, `noticias`. Cada función SQL lo exige con `exigir_permiso`; la pantalla solo oculta lo que no corresponde.
+- El resto se suma desde Administrar, Permisos. Siempre ven afiliados, fichas, cuotas, pagos y deudas; lo que pueden cambiar depende de sus bloques (`administradores.permisos`): `pagos`, `vencimientos`, `cuotas`, `importes`, `categorias`, `fichas`, `solicitudes`, `reglas`, `cambios`, `mercado_pago`, `sorteos`, `noticias`, `beneficios`. Cada función SQL lo exige con `exigir_permiso`; la pantalla solo oculta lo que no corresponde.
 - Para un bloque nuevo: sumarlo a la restricción de `administradores.permisos` (migración) y a `src/comun/permisos.ts`.
 - `categorias.cobro_activo`: apagado, no se emiten cuotas ni se inician débitos de esa categoría. Los débitos ya autorizados siguen. Al activarlo se emite la cuota del mes en curso.
 - `mercado_pago`: conectar la cuenta que cobra. La general lo habilita, ve el estado y puede desconectar, pero no conecta.
@@ -94,10 +94,16 @@ El service worker guarda solo archivos de la app. Cuotas, pagos y datos personal
 
 Sorteos y Social las ven los afiliados que no están dados de baja y la administración (`es_miembro`).
 
+## Beneficios y carrusel
+
+- `beneficios`: cada fila es una publicación con título, categorías (`null` son todas) y su lista de locales. La base muestra a cada persona solo los publicados de su categoría.
+- `configuracion.carrusel`: lista ordenada de fotos de Inicio. `provisoria-1` a `provisoria-6` son dibujos de `public/carrusel`; se pueden borrar cuando no queden en uso.
+- Logos y fotos van al espacio **público** `publicas`, en `beneficios/` y `carrusel/`. Cada carpeta pide su permiso para subir y borrar. No guardar ahí nada personal.
+
 ## Imágenes
 
-Toda imagen que se suba (perfil, y a futuro carrusel u otras) se convierte con `aWebp()` de `src/comun/webp.ts`, y su espacio de Storage solo acepta `image/webp`. Safari no puede crear WebP: ahí se descarga un conversor. Los íconos de instalación siguen en PNG porque iPhone lo exige.
+Toda imagen que se suba (perfil, logos, carrusel) se convierte con `aWebp()` de `src/comun/webp.ts`, y su espacio de Storage solo acepta `image/webp`. Safari no puede crear WebP: ahí se descarga un conversor. Los íconos de instalación siguen en PNG porque iPhone lo exige.
 
 ## Foto de perfil
 
-Va al espacio privado `fotos` de Storage, en `{user_id}/{uuid}.webp`, recortada a 3:4 (600 × 800) y sin datos ocultos. `afiliados.foto` guarda la ruta; la base verifica que exista y sea de esa persona. Se muestra con enlaces que vencen en una hora. Es la imagen prevista para el carnet, todavía sin desarrollar.
+Va al espacio privado `fotos` de Storage, en `{user_id}/{uuid}.webp`, recortada a 3:4 (600 × 800) y sin datos ocultos. `afiliados.foto` guarda la ruta; la base verifica que exista y sea de esa persona. Se muestra con enlaces que vencen en una hora. Es también la del carnet (`src/bloques/Carnet.tsx`), cuyo dorso tiene un texto de prueba.

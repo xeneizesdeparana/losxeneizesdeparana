@@ -26,6 +26,11 @@ export const rutaFoto = (v: unknown) => {
   if (typeof v !== "string" || !/^[0-9a-f-]{36}\/[0-9a-f-]{36}\.webp$/.test(v)) throw new ErrorNegocio("foto_invalida", 400);
   return v;
 };
+/** Logos y fotos de difusión. Que el archivo exista lo verifica la base. */
+export const rutaImagen = (carpeta: "beneficios" | "carrusel", v: unknown) => {
+  if (typeof v !== "string" || !new RegExp(`^${carpeta}/[0-9a-f-]{36}\\.webp$`).test(v)) throw new ErrorNegocio("foto_invalida", 400);
+  return v;
+};
 
 /** Deja solo la dirección de Instagram, sin los datos que agrega al compartir. Vacío si no hay enlace. */
 export function enlaceInstagram(v: unknown): string {

@@ -63,6 +63,8 @@ const TEXTOS: Record<string, string> = {
   sorteo_hecho: "Este sorteo ya se hizo. Actualizá la página para ver a los ganadores.",
   sorteo_sin_hacer: "Primero hay que sortear.",
   sin_participantes: "Hoy no hay nadie que cumpla las condiciones. Revisá las categorías y quiénes participan.",
+  beneficio_inexistente: "Ese beneficio ya no existe. Actualizá la página.",
+  beneficio_sin_categoria: "Elegí al menos una categoría.",
   noticia_inexistente: "Esa noticia ya no existe. Actualizá la página.",
   donacion_no_disponible: "Esta noticia ya no recibe donaciones.",
   donacion_rechazada: "Mercado Pago no aceptó la donación. Puede que el monto sea muy bajo: probá con uno mayor.",

@@ -4,6 +4,7 @@ import { SECCIONES } from "../bloques/distribucion.ts";
 import { config } from "../comun/config.ts";
 import { useCuenta } from "../datos/Datos.tsx";
 import { supabase } from "../servicios/supabase.ts";
+import { Cabecera } from "./Cabecera.tsx";
 import { BotonModo } from "./Modo.tsx";
 
 export function Marco() {
@@ -15,7 +16,7 @@ export function Marco() {
     ...(esAdmin ? [["/admin", "Administrar"]] : []),
   ];
   return <div className="flex min-h-dvh flex-col">
-    <header className="cabecera">
+    <Cabecera>
       <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-5 py-3">
         <NavLink to="/" className="titulo flex items-center gap-3 text-2xl">
           <img src={`${import.meta.env.BASE_URL}escudo.png`} alt="" width="560" height="454" className="w-14" />{config.pena}</NavLink>
@@ -26,7 +27,7 @@ export function Marco() {
         <div className="flex shrink-0 items-center gap-1 max-[60rem]:ml-auto"><BotonModo />
           <button type="button" className="enlace min-h-11 cursor-pointer" onClick={() => supabase.auth.signOut({ scope: "local" })}>Salir</button></div>
       </div>
-    </header>
+    </Cabecera>
     <main className="contenido grow overflow-x-clip pb-28 min-[60rem]:pb-16"><Outlet /></main>
   </div>;
 }

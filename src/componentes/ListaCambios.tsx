@@ -7,7 +7,7 @@ import type { Cambio } from "../tipos.ts";
 import { Aviso, Boton } from "./Basicos.tsx";
 
 const CAMPO: Record<string, string> = {
-  nombre: "Nombre", campos: "Cambió", apellido: "Apellido", email: "Correo", numero_afiliado: "Número", categoria_id: "Categoría", categoria_proxima_id: "Categoría desde el mes siguiente",
+  nombre: "Nombre", campos: "Cambió", para: "Para", negocios: "Locales", detalle: "Detalle", fotos: "Cantidad de fotos", apellido: "Apellido", email: "Correo", numero_afiliado: "Número", categoria_id: "Categoría", categoria_proxima_id: "Categoría desde el mes siguiente",
   dia_vencimiento: "Día de vencimiento", fecha_alta: "Fecha de alta", estado: "Estado", descripcion: "Descripción", importe_mensual: "Importe mensual",
   beneficios: "Beneficios", activa: "Disponible para elegir", dias_primera_cuota: "Días para la primera cuota", alta_cobra_hasta_dia: "Cobra el mes de alta hasta el día",
   cambio_permitido: "Los afiliados cambian de categoría", cambio_desde: "Cambios desde el día", cambio_hasta: "Cambios hasta el día", cambio_rige: "El cambio rige",
@@ -46,6 +46,10 @@ function titulo(c: Cambio) {
     case "noticia": return `Noticia: ${c.sujeto}`;
     case "noticia_baja": return `Noticia eliminada: ${c.sujeto}`;
     case "noticias_boton": return "Botón de Instagram de las noticias";
+    case "beneficio_alta": return `Beneficios nuevos: ${c.sujeto}`;
+    case "beneficio": return `Beneficios: ${c.sujeto}`;
+    case "beneficio_baja": return `Beneficios eliminados: ${c.sujeto}`;
+    case "carrusel": return "Fotos de Inicio";
     case "administrador_baja": return `Dejó de administrar: ${c.sujeto}`;
     default: return "Cambio";
   }
@@ -74,7 +78,7 @@ export function ListaCambios({ afiliado, origen }: { afiliado?: string; origen?:
     if (k === "numero_afiliado") return numeroSocio(Number(v));
     if (k === "foto") return "nueva";
     if (k === "permisos") return (v as string[]).map((p) => PERMISOS.find((x) => x.clave === p)?.nombre ?? p).join(", ") || "solo ver";
-    if (k === "ganadores") return (v as string[]).join("; ");
+    if (k === "ganadores" || k === "negocios") return (v as string[]).join("; ");
     if (Array.isArray(v)) return v.length ? v.join(", ") : "ninguno";
     return typeof v === "boolean" ? (v ? "sí" : "no") : String(v);
   };

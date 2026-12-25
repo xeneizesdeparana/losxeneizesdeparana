@@ -38,6 +38,7 @@ export default defineConfig(({ mode }) => {
           // Solo se guardan los archivos de la app. Sin runtimeCaching a propósito:
           // cuotas, pagos y datos personales se piden siempre a la red.
           globPatterns: ["**/*.{js,css,html,svg,png,woff2}"],
+          globIgnores: ["carrusel/**"],
         },
       }),
     ],

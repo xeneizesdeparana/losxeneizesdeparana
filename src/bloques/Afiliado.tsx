@@ -18,6 +18,7 @@ export function Portada() {
       <p className="portada-numero"><span className="block">Afiliado</span><span className="titulo block text-7xl tabular-nums sm:text-9xl">{numeroSocio(a.numero_afiliado)}</span>
         <Link to="/cuotas" className={`situacion ${debe ? "situacion-debe" : ""}`}>{debe ? "Cuotas impagas" : "Al día"}</Link></p>
       <Link to="/perfil" className="boton boton-linea portada-perfil">{p?.dni && p.fecha_nacimiento && p.telefono && p.domicilio ? "Mi perfil" : "Completar mi perfil"}</Link>
+      <Link to="/carnet" className="boton boton-lleno portada-carnet">Mi carnet</Link>
     </div>
   </div>;
 }

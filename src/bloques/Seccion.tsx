@@ -10,10 +10,11 @@ export function Seccion({ s }: { s: DatosSeccion }) {
   const filas = s.bloques.map((f) => (Array.isArray(f) ? f : [f]).filter((id) => ficha || !BLOQUES[id].ficha)).filter((f) => f.length > 0);
 
   const bloque = (id: IdBloque) => {
-    const { Vista, titulo, tarjeta } = BLOQUES[id];
+    const { Vista, titulo, tarjeta, enlace } = BLOQUES[id];
     const visible = titulo && titulo !== s.titulo ? titulo : undefined;
     return <section key={id} className={tarjeta ? "hoja" : "bloque"} aria-labelledby={visible && `b-${id}`} data-invertido={s.resaltados?.includes(id) || undefined}>
-      {visible && <h2 id={`b-${id}`} className="titulo text-3xl">{visible}</h2>}
+      {visible && (enlace ? <div className="flex items-end justify-between gap-4"><h2 id={`b-${id}`} className="titulo text-3xl">{visible}</h2><Link to={enlace.a} className="enlace">{enlace.texto}<span className="sr-only"> en {visible}</span></Link></div>
+        : <h2 id={`b-${id}`} className="titulo text-3xl">{visible}</h2>)}
       <Vista /></section>;
   };
   return <>

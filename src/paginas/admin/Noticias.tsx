@@ -5,6 +5,7 @@ import { useAccion } from "../../datos/accion.ts";
 import { guardarBotonNoticias, guardarNoticia, leerNoticias, quitarNoticia } from "../../servicios/secciones.ts";
 import type { AjustesNoticias, Noticia } from "../../tipos.ts";
 import { CuerpoNoticia } from "../../bloques/Noticias.tsx";
+import { PanelCarrusel } from "./Carrusel.tsx";
 import { Pestanas } from "./Pestanas.tsx";
 
 const EJEMPLO = "https://www.instagram.com/p/…";
@@ -21,6 +22,7 @@ export function PanelNoticias() {
     {d && <div className="grid max-w-3xl gap-6">
       {editando === "nueva" ? <Formulario cerrar={cerrar} cancelar={() => setEditando(undefined)} />
         : <Boton className="justify-self-start" onClick={() => setEditando("nueva")}>Escribir noticia</Boton>}
+      <PanelCarrusel />
       {d.noticias.length === 0 && editando !== "nueva" && <p>Todavía no hay noticias. La primera que publiques va a aparecer en Social.</p>}
       {d.noticias.map((n) => editando === n.id ? <Formulario key={n.id} n={n} cerrar={cerrar} cancelar={() => setEditando(undefined)} />
         : <Tarjeta key={n.id} n={n} ajustes={d.ajustes} leer={leer} editar={() => setEditando(n.id)} />)}

@@ -2,7 +2,7 @@
 // usuario del token, así que llamar a esta función sin ser administrador no sirve.
 import { cancelarOrden, intentarAjuste } from "../_shared/procesar.ts";
 import { type ContextoUsuario, ErrorNegocio } from "../_shared/tipos.ts";
-import { enlaceInstagram, entero, fecha, importe, personales, rutaFoto, uuid } from "../_shared/validar.ts";
+import { enlaceInstagram, entero, fecha, importe, personales, rutaFoto, rutaImagen, uuid } from "../_shared/validar.ts";
 
 const objeto = (v: unknown) => {
   if (typeof v !== "object" || v === null || Array.isArray(v)) throw new ErrorNegocio("datos_invalidos", 400);
@@ -139,6 +139,32 @@ export async function administracion(ctx: ContextoUsuario, c: Record<string, unk
       return { ok: true };
     case "boton_noticias":
       await ctx.rpc("guardar_boton_noticias", { p_admin, p_boton: texto(c.boton), p_enlace: enlaceInstagram(c.enlace) });
+      return { ok: true };
+    case "guardar_beneficio": {
+      const d = objeto(c.datos);
+      return {
+        id: await ctx.rpc<string>("guardar_beneficio", {
+          p_admin, p_beneficio: c.beneficio_id ? uuid(c.beneficio_id) : null,
+          p_datos: {
+            titulo: texto(d.titulo), detalle: texto(d.detalle), publicado: d.publicado === true,
+            categorias: d.categorias === null ? null : lista(d.categorias).map(uuid),
+            negocios: (Array.isArray(d.negocios) ? d.negocios : []).slice(0, 200).map(objeto).map((n) => ({
+              logo: n.logo ? rutaImagen("beneficios", n.logo) : null, nombre: texto(n.nombre), descuento: texto(n.descuento), direccion: texto(n.direccion),
+            })),
+          },
+        }),
+      };
+    }
+    case "quitar_beneficio":
+      await ctx.rpc("quitar_beneficio", { p_admin, p_beneficio: uuid(c.beneficio_id) });
+      return { ok: true };
+    case "carrusel":
+      await ctx.rpc("guardar_carrusel", {
+        p_admin,
+        p_datos: { fotos: (Array.isArray(c.fotos) ? c.fotos : []).slice(0, 100).map(objeto).map((f) => ({
+          foto: /^provisoria-[1-6]$/.test(texto(f.foto)) ? f.foto : rutaImagen("carrusel", f.foto), texto: texto(f.texto),
+        })) },
+      });
       return { ok: true };
     default:
       throw new ErrorNegocio("accion_invalida", 400);

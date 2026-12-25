@@ -28,13 +28,15 @@ export const BANDERA = { inicio: false, acceso: false, secciones: true };
  */
 export const SECCIONES: DatosSeccion[] = [
   { ruta: "/", titulo: "Inicio", menu: true, sinCabecera: true, para: "afiliados",
-    bloques: ["portada", ["mi_categoria", "mi_afiliacion"]], resaltados: ["mi_categoria"] },
+    bloques: ["portada", ["mi_categoria", "mi_afiliacion"], "invitacion_beneficios", "carrusel"], resaltados: ["mi_categoria"] },
   { ruta: "/cuotas", titulo: "Cuotas", menu: true, menuSoloAncho: true, para: "afiliados",
     bloques: ["resumen_cuotas", "mis_cuotas", "mis_pagos"], resaltados: ["resumen_cuotas"] },
   { ruta: "/sorteos", titulo: "Sorteos", menu: true, para: "miembros", bloques: ["sorteos"] },
   { ruta: "/social", titulo: "Social", menu: true, para: "miembros", bloques: ["noticias"] },
   { ruta: "/perfil", titulo: "Mi perfil", para: "afiliados", volver: { a: "/", texto: "Volver al inicio" },
     bloques: [["datos_personales", "datos_contacto"], "cambiar_clave"] },
+  { ruta: "/carnet", titulo: "Mi carnet", para: "afiliados", volver: { a: "/", texto: "Volver al inicio" }, bloques: ["carnet"] },
+  { ruta: "/beneficios", titulo: "Beneficios", para: "afiliados", volver: { a: "/", texto: "Volver al inicio" }, bloques: ["beneficios"] },
   { ruta: "/cuotas/pagar", titulo: "Pagar", para: "afiliados", volver: { a: "/cuotas", texto: "Volver a cuotas" },
     bloques: [["pago_manual", "debito"]] },
   { ruta: "/categoria", titulo: "Categorías", para: "afiliados", volver: { a: "/", texto: "Volver al inicio" },
