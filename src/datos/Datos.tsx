@@ -9,6 +9,7 @@ import { type FichaCompleta, leerFicha } from "./consultas.ts";
 
 interface Cuenta { ficha: FichaCompleta | null; solicitud: Solicitud | null; esAdmin: boolean; general: boolean; permisos: Permiso[]; pendientes: number; recargar: () => Promise<void> }
 const Contexto = createContext<Cuenta | null>(null);
+/** Fuera de la sesión, como en una publicación compartida, no hay cuenta. */
 export const useCuenta = () => useContext(Contexto)!;
 /** Qué mostrar según los permisos. Quien decide de verdad es la base. */
 export function usePuede() {

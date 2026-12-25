@@ -37,12 +37,12 @@ export async function leerNoticias(todas = false) {
   if (n.error ?? a.error) throw n.error ?? a.error;
   return { noticias: n.data as Noticia[], ajustes: a.data as AjustesNoticias };
 }
-/** null si no existe, se quitó o el enlace está mal copiado. */
+/** Funciona también sin cuenta. null si no existe, se quitó o el enlace está mal copiado. */
 export async function leerNoticia(id: string) {
-  const [n, a] = await Promise.all([supabase.from("noticias").select("*").eq("id", id).eq("publicada", true).maybeSingle(),
-    supabase.from("configuracion").select("noticias_boton, noticias_enlace").single()]);
-  if ((n.error && n.error.code !== "22P02") || a.error) throw n.error ?? a.error;
-  return { noticia: n.data as Noticia | null, ajustes: a.data as AjustesNoticias };
+  const { data, error } = await supabase.rpc("publicacion", { p_id: id });
+  if (error?.code === "22P02") return { noticia: null, ajustes: { noticias_boton: "", noticias_enlace: null } };
+  if (error) throw error;
+  return data as { noticia: Noticia | null; ajustes: AjustesNoticias };
 }
 export const guardarNoticia = (noticia_id: string | null, datos: Pick<Noticia, "titulo" | "texto" | "instagram" | "publicada" | "donar">) => accion<{ id: string }>("guardar_noticia", { noticia_id, datos });
 export const quitarNoticia = (noticia_id: string) => accion("quitar_noticia", { noticia_id });

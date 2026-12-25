@@ -16,7 +16,7 @@ export function CuerpoNoticia({ n, ajustes, corto, children }: { n: Noticia; aju
 }
 
 function Publicacion({ n, ajustes, cobra, sola }: { n: Noticia; ajustes: AjustesNoticias; cobra: boolean; sola?: boolean }) {
-  const { ficha } = useCuenta(), Titulo = sola ? "h1" : "h2";
+  const ficha = useCuenta()?.ficha, Titulo = sola ? "h1" : "h2";
   return <article className="hoja" aria-labelledby={`n-${n.id}`}>
     <div className="hoja-dato flex items-center justify-between gap-3"><time dateTime={n.fecha_publicacion!}>{fechaCorta(n.fecha_publicacion!)}</time><Compartir ruta={`/social/${n.id}`} titulo={n.titulo} /></div>
     <Titulo id={`n-${n.id}`} className="titulo text-4xl wrap-anywhere sm:text-5xl">{sola ? n.titulo : <Link to={`/social/${n.id}`}>{n.titulo}</Link>}</Titulo>
@@ -24,8 +24,8 @@ function Publicacion({ n, ajustes, cobra, sola }: { n: Noticia; ajustes: Ajustes
 }
 
 function useCobra() {
-  const [cobra, setCobra] = useState(false);
-  useEffect(() => { sePuedeDonar().then(setCobra, () => {}); }, []);
+  const conCuenta = Boolean(useCuenta()), [cobra, setCobra] = useState(false);
+  useEffect(() => { if (conCuenta) sePuedeDonar().then(setCobra, () => {}); }, [conCuenta]);
   return cobra;
 }
 
@@ -41,11 +41,15 @@ export function Noticias() {
 
 /** Una publicación sola, con su propio enlace para compartir. */
 export function PaginaNoticia() {
-  const { id = "" } = useParams(), cobra = useCobra();
+  return <PublicacionSola id={useParams().id ?? ""} volver />;
+}
+
+export function PublicacionSola({ id, volver }: { id: string; volver?: boolean }) {
+  const cobra = useCobra();
   const [d, setD] = useState<{ noticia: Noticia | null; ajustes: AjustesNoticias }>(), [fallo, setFallo] = useState(false);
   useEffect(() => { setD(undefined); setFallo(false); leerNoticia(id).then(setD, () => setFallo(true)); }, [id]);
   return <div className="grid grid-cols-[minmax(0,1fr)] gap-5">
-    <Link to="/social" className="enlace">Volver a Social</Link>
+    {volver && <Link to="/social" className="enlace">Volver a Social</Link>}
     {fallo && <Aviso>No pudimos cargar la publicación. Revisá tu conexión y volvé a entrar.</Aviso>}
     {d && (d.noticia ? <Publicacion n={d.noticia} ajustes={d.ajustes} cobra={cobra} sola /> : <p>Esta publicación ya no está disponible.</p>)}
   </div>;

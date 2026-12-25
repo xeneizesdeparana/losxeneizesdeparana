@@ -54,8 +54,8 @@ createRoot(document.getElementById("raiz")!).render(<StrictMode>
         </Route>
         <Route element={<SoloMiembros />}>
           {rutas("miembros")}
-          <Route path="/social/:id" element={<PaginaNoticia />} />
         </Route>
+        <Route path="/social/:id" element={<PaginaNoticia />} />
         <Route path="/admin" element={<SoloAdministradores />}>
           <Route index element={<SeguimientoCuotas />} />
           <Route path="solicitudes" element={<Con permiso={["solicitudes"]}><Solicitudes /></Con>} />

@@ -37,7 +37,6 @@ export function Ingresar() {
   }
   return <Hoja titulo="Entrá a tu peña">
     <form onSubmit={enviar} className="grid gap-5">
-      {de.startsWith("/social/") && <p>Ingresá para ver la publicación que te compartieron.</p>}
       <Campo etiqueta="Correo" name="email" type="email" autoComplete="username" required />
       <CampoClave etiqueta="Contraseña" name="clave" autoComplete="current-password" required />
       {error && <Aviso>{error}</Aviso>}
