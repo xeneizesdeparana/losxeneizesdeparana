@@ -18,8 +18,8 @@ export interface DatosSeccion {
   resaltados?: IdBloque[];
 }
 
-/** Dónde flamea la bandera. "inicio" y "acceso" son las que llevan el escudo. */
-export const BANDERA = { inicio: false, acceso: false, secciones: true };
+/** Dónde flamea la bandera; hoy, en ningún lado. "inicio" y "acceso" son las que llevan el escudo. */
+export const BANDERA = { inicio: false, acceso: false, secciones: false };
 
 /**
  * Qué bloques tiene cada sección. Para mover uno, se corta su nombre de una lista y

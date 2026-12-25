@@ -18,8 +18,6 @@ interface Bloque {
   ficha?: boolean;
   /** Se dibuja dentro de una tarjeta. Los que arman sus propias tarjetas van sin esto. */
   tarjeta?: boolean;
-  /** Enlace a la derecha del encabezado. */
-  enlace?: { a: string; texto: string };
   /** Ocupa todo el ancho de la pantalla, salvo que comparta fila. */
   ancho?: boolean;
 }
@@ -30,12 +28,12 @@ interface Bloque {
  */
 const lista = {
   portada: { Vista: Portada, ficha: true, ancho: true },
-  mi_categoria: { Vista: MiCategoria, titulo: "Tu categoría", ficha: true, tarjeta: true },
+  mi_categoria: { Vista: MiCategoria, ficha: true, tarjeta: true },
   mi_afiliacion: { Vista: MiAfiliacion, titulo: "Tu afiliación", ficha: true, tarjeta: true },
   carnet: { Vista: Carnet, ficha: true },
   invitacion_beneficios: { Vista: InvitacionBeneficios, titulo: "Beneficios", ficha: true, tarjeta: true },
   beneficios: { Vista: Beneficios, titulo: "Beneficios", ficha: true },
-  carrusel: { Vista: Carrusel, titulo: "Social", enlace: { a: "/social", texto: "Ver todo" } },
+  carrusel: { Vista: Carrusel, titulo: "Actividades de la peña" },
   elegir_categoria: { Vista: ElegirCategoria, titulo: "Categorías", ficha: true },
   resumen_cuotas: { Vista: ResumenCuotas, ficha: true, tarjeta: true },
   mis_cuotas: { Vista: MisCuotas, titulo: "Mes a mes", ficha: true },

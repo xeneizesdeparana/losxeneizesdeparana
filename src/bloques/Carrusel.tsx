@@ -21,7 +21,7 @@ export function Carrusel() {
   const meta = useRef(0), quieto = useRef(0), dedo = useRef(false);
   // Solo si lo movió la persona se toma la foto que quedó a la vista; si no, manda la meta.
   const aMano = useRef(false);
-  // Es un adorno: si no carga, queda el enlace a Social del encabezado.
+  // Es un adorno: si no carga, no se avisa nada.
   useEffect(() => { leerCarrusel().then(setFotos, () => {}); }, []);
 
   const mover = useCallback((i: number, suave: boolean) => {

@@ -26,7 +26,7 @@ export function Portada() {
 export function MiCategoria() {
   const { afiliado: a } = useDatos();
   return <>
-    <p className="titulo text-4xl text-acento">{a.categorias.nombre}</p>
+    <h2 className="titulo text-4xl text-acento">{a.categorias.nombre}</h2>
     {a.categorias.descripcion && <p>{a.categorias.descripcion}</p>}
     {a.categorias.beneficios.length > 0 && <ul className="grid gap-2">{a.categorias.beneficios.map((b) => <li key={b} className="beneficio">{b}</li>)}</ul>}
     {a.proxima && <p>Desde el {fechaLarga(a.categoria_proxima_desde!)} pasás a <strong>{a.proxima.nombre}</strong>.</p>}

@@ -20,7 +20,7 @@ export function Foto({ a, className = "" }: { a: Afiliado; className?: string })
     : <span className="titulo" aria-hidden>{a.nombre[0]}{a.apellido[0]}</span>}</div>;
 }
 
-/** Foto con su botón para cambiarla. "guardar" asigna la ruta a la ficha. */
+/** Foto con una cámara en la esquina para cambiarla. "guardar" asigna la ruta a la ficha. */
 export function FotoEditable({ a, guardar, className }: { a: Afiliado; guardar: (ruta: string | null) => Promise<unknown>; className?: string }) {
   const [imagen, setImagen] = useState<ImageBitmap>(), [fallo, setFallo] = useState("");
   const archivo = useRef<HTMLInputElement>(null);
@@ -31,8 +31,9 @@ export function FotoEditable({ a, guardar, className }: { a: Afiliado; guardar: 
     try { setFallo(""); setImagen(await createImageBitmap(f)); } catch { setFallo("No pudimos abrir ese archivo. Elegí una foto JPG o PNG."); }
   }
   return <div className="grid justify-items-start gap-1">
-    <Foto a={a} className={className} />
-    <button type="button" className="enlace cursor-pointer font-semibold" onClick={() => archivo.current?.click()}>{a.foto ? "Cambiar foto" : "Subir foto"}</button>
+    <div className="relative"><Foto a={a} className={className} />
+      <button type="button" className="foto-cambiar" aria-label={a.foto ? "Cambiar foto" : "Subir foto"} title={a.foto ? "Cambiar foto" : "Subir foto"} onClick={() => archivo.current?.click()}>
+        <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden><path d="M3 7.5h4L8.8 5h6.4L17 7.5h4V19H3z" /><circle cx="12" cy="13" r="3.4" /></svg></button></div>
     <input ref={archivo} type="file" accept="image/*" className="hidden" aria-label="Elegir foto" onChange={elegir} />
     {fallo && <Aviso>{fallo}</Aviso>}
     {imagen && <Recorte imagen={imagen} a={a} guardar={guardar} cerrar={() => { imagen.close(); setImagen(undefined); }} />}
