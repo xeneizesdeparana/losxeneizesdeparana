@@ -7,28 +7,29 @@ import { useCuenta } from "../../datos/Datos.tsx";
 import { aprobarSolicitud, rechazarSolicitud } from "../../servicios/administracion.ts";
 import { useSesion } from "../../sesion/Sesion.tsx";
 import { supabase } from "../../servicios/supabase.ts";
-import type { Categoria, Solicitud } from "../../tipos.ts";
+import type { Categoria, Personales, Solicitud } from "../../tipos.ts";
 import { Pestanas } from "./Pestanas.tsx";
 
 export function Solicitudes() {
   const { recargar } = useCuenta(), yo = useSesion().sesion!.user.id;
-  const [datos, setDatos] = useState<{ solicitudes: Solicitud[]; categorias: Categoria[] }>();
+  const [datos, setDatos] = useState<{ solicitudes: Solicitud[]; categorias: Categoria[]; personales: (Personales & { user_id: string })[] }>();
   const [error, setError] = useState(""), [alta, setAlta] = useState<{ id: string; numero: number; nombre: string }>();
   const leer = useCallback(async () => {
-    const [s, c] = await Promise.all([
+    const [s, c, p] = await Promise.all([
       supabase.from("solicitudes").select("*").neq("estado", "aprobada").order("fecha"),
       supabase.from("categorias").select("*").eq("activa", true).order("importe_mensual"),
+      supabase.from("datos_personales").select("*"),
     ]);
-    if (s.error ?? c.error) return setError("No pudimos cargar las solicitudes. Revisá tu conexión y volvé a entrar.");
+    if (s.error ?? c.error ?? p.error) return setError("No pudimos cargar las solicitudes. Revisá tu conexión y volvé a entrar.");
     setError("");
-    setDatos({ solicitudes: s.data as Solicitud[], categorias: c.data as Categoria[] });
+    setDatos({ solicitudes: s.data as Solicitud[], categorias: c.data as Categoria[], personales: p.data as (Personales & { user_id: string })[] });
   }, []);
   useEffect(() => { leer(); }, [leer]);
   const resuelta = async () => { await Promise.all([leer(), recargar()]); };
 
   const pendientes = datos?.solicitudes.filter((s) => s.estado === "pendiente") ?? [];
   const rechazadas = datos?.solicitudes.filter((s) => s.estado === "rechazada" && s.user_id !== yo) ?? [];
-  const tarjeta = (s: Solicitud) => <Tarjeta key={s.user_id} s={s} categorias={datos!.categorias} alTerminar={async (a) => { setAlta(a); await resuelta(); }} />;
+  const tarjeta = (s: Solicitud) => <Tarjeta key={s.user_id} s={s} p={datos!.personales.find((x) => x.user_id === s.user_id)} repetido={datos!.personales.some((x) => x.user_id !== s.user_id && x.dni && x.dni === datos!.personales.find((y) => y.user_id === s.user_id)?.dni)} categorias={datos!.categorias} alTerminar={async (a) => { setAlta(a); await resuelta(); }} />;
   return <div>
     <h1 className="titulo mb-5 text-5xl text-acento sm:text-6xl">Administrar</h1>
     <Pestanas />
@@ -42,7 +43,7 @@ export function Solicitudes() {
   </div>;
 }
 
-function Tarjeta({ s, categorias, alTerminar }: { s: Solicitud; categorias: Categoria[]; alTerminar: (a?: { id: string; numero: number; nombre: string }) => Promise<void> }) {
+function Tarjeta({ s, p, repetido, categorias, alTerminar }: { s: Solicitud; p?: Personales; repetido: boolean; categorias: Categoria[]; alTerminar: (a?: { id: string; numero: number; nombre: string }) => Promise<void> }) {
   const [error, setError] = useState(""), [ocupado, setOcupado] = useState(false);
   async function hacer(tarea: () => Promise<{ id: string; numero: number; nombre: string } | undefined>) {
     setOcupado(true); setError("");
@@ -60,6 +61,9 @@ function Tarjeta({ s, categorias, alTerminar }: { s: Solicitud; categorias: Cate
   return <form onSubmit={aprobar} className="hoja">
     <div><h2 className="titulo text-2xl">{`${s.nombre} ${s.apellido}`.trim() || "Sin nombre"}</h2>
       <p className="wrap-anywhere">{s.email}, se registró el {fechaCorta(s.fecha)}</p></div>
+    <dl className="datos"><div><dt>DNI</dt><dd>{p?.dni ? Number(p.dni).toLocaleString("es-AR") : "Sin cargar"}</dd></div><div><dt>Fecha de nacimiento</dt><dd>{p?.fecha_nacimiento ? fechaCorta(p.fecha_nacimiento) : "Sin cargar"}</dd></div>
+      <div><dt>Teléfono</dt><dd>{p?.telefono ?? "Sin cargar"}</dd></div><div><dt>Domicilio</dt><dd>{p?.domicilio ?? "Sin cargar"}</dd></div></dl>
+    {repetido && <Aviso>Ese DNI ya figura en otra cuenta. Revisá que no sea un registro repetido.</Aviso>}
     <div className="grid gap-4 sm:grid-cols-2">
       <Campo etiqueta="Nombre" name="nombre" defaultValue={s.nombre} maxLength={80} required />
       <Campo etiqueta="Apellido" name="apellido" defaultValue={s.apellido} maxLength={80} required />

@@ -37,3 +37,21 @@ export function enlaceInstagram(v: unknown): string {
   } catch { /* no es una dirección */ }
   throw new ErrorNegocio("enlace_invalido", 400);
 }
+
+/** Solo los campos presentes y con valor. El formato fino lo controla la base. */
+export function personales(v: unknown): Record<string, string> {
+  if (typeof v !== "object" || v === null || Array.isArray(v)) throw new ErrorNegocio("datos_invalidos", 400);
+  const d = v as Record<string, unknown>, r: Record<string, string> = {};
+  const formas: [string, string, RegExp, string][] = [
+    ["dni", "[^0-9]", /^\d{7,8}$/, "dni_invalido"], ["telefono", "[^0-9+]", /^\+?\d{6,15}$/, "telefono_invalido"],
+    ["fecha_nacimiento", "", /^(19|20)\d{2}-\d{2}-\d{2}$/, "nacimiento_invalido"], ["domicilio", "", /^.{3,160}$/, "domicilio_invalido"],
+    ["email", "", /^(?=.{1,128}$)[^\s@]+@[^\s@]+\.[^\s@]+$/, "correo_invalido"],
+  ];
+  for (const [campo, quitar, forma, codigo] of formas) {
+    if (!(campo in d)) continue;
+    const t = String(d[campo] ?? "").trim(), limpio = quitar ? t.replace(new RegExp(quitar, "g"), "") : t;
+    if (!forma.test(limpio) || (campo === "fecha_nacimiento" && (Number.isNaN(Date.parse(limpio)) || new Date(limpio).toISOString().slice(0, 10) !== limpio))) throw new ErrorNegocio(codigo, 400);
+    r[campo] = limpio;
+  }
+  return r;
+}

@@ -11,7 +11,7 @@ export function Marco() {
   const { ficha, esAdmin, pendientes } = useCuenta();
   useEffect(() => { scrollTo(0, 0); }, [pathname]);
   const secciones = [
-    ...SECCIONES.filter((s) => s.menu && (ficha || (esAdmin && s.para === "miembros"))).map((s) => [s.ruta, s.titulo]),
+    ...SECCIONES.filter((s) => s.menu && (ficha || (esAdmin && s.para === "miembros"))).map((s) => [s.ruta, s.titulo, s.menuSoloAncho ? "solo-ancho" : ""]),
     ...(esAdmin ? [["/admin", "Administrar"]] : []),
   ];
   return <div className="flex min-h-dvh flex-col">
@@ -20,7 +20,7 @@ export function Marco() {
         <NavLink to="/" className="titulo flex items-center gap-3 text-2xl">
           <img src={`${import.meta.env.BASE_URL}escudo.png`} alt="" width="560" height="454" className="w-14" />{config.pena}</NavLink>
         {secciones.length > 0 && <nav aria-label="Secciones" className="navegacion">
-          {secciones.map(([a, t]) => <NavLink key={a} to={a} end={a === "/"}>
+          {secciones.map(([a, t, clase]) => <NavLink key={a} to={a} end={a === "/"} className={clase}>
             <span>{t}{a === "/admin" && pendientes > 0 && <span className="globo" aria-label={`${pendientes} solicitudes pendientes`}>{pendientes}</span>}</span></NavLink>)}
         </nav>}
         <div className="flex shrink-0 items-center gap-1 max-[60rem]:ml-auto"><BotonModo />

@@ -1,7 +1,7 @@
 import { Link } from "react-router-dom";
 import { Bandera } from "../componentes/Bandera.tsx";
 import { useCuenta } from "../datos/Datos.tsx";
-import type { DatosSeccion } from "./distribucion.ts";
+import { BANDERA, type DatosSeccion } from "./distribucion.ts";
 import { BLOQUES, type IdBloque } from "./index.tsx";
 
 /** Dibuja una sección a partir de su lista de bloques. */
@@ -18,7 +18,7 @@ export function Seccion({ s }: { s: DatosSeccion }) {
   };
   return <>
     {s.sinCabecera ? <h1 className="sr-only">{s.titulo}</h1> : <header className="apertura a-lleno">
-      <Bandera escudo={0} className="h-24 sm:h-40" />
+      {BANDERA.secciones && <Bandera escudo={0} className="h-24 sm:h-40" />}
       <div className="apertura-titulo"><h1 className="titulo">{s.titulo}</h1><span className="titulo" aria-hidden>Xeneizes</span></div></header>}
     {s.volver && <Link to={s.volver.a} className="enlace mt-6">{s.volver.texto}</Link>}
     {filas.map((f) => <div key={f.join()} className={`fila ${f.length === 1 && BLOQUES[f[0]].ancho ? "a-lleno" : ""}`} data-cantidad={f.length}>{f.map(bloque)}</div>)}

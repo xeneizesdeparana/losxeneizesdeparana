@@ -7,7 +7,7 @@ import type { Cambio } from "../tipos.ts";
 import { Aviso, Boton } from "./Basicos.tsx";
 
 const CAMPO: Record<string, string> = {
-  nombre: "Nombre", apellido: "Apellido", email: "Correo", numero_afiliado: "Número", categoria_id: "Categoría", categoria_proxima_id: "Categoría desde el mes siguiente",
+  nombre: "Nombre", campos: "Cambió", apellido: "Apellido", email: "Correo", numero_afiliado: "Número", categoria_id: "Categoría", categoria_proxima_id: "Categoría desde el mes siguiente",
   dia_vencimiento: "Día de vencimiento", fecha_alta: "Fecha de alta", estado: "Estado", descripcion: "Descripción", importe_mensual: "Importe mensual",
   beneficios: "Beneficios", activa: "Disponible para elegir", dias_primera_cuota: "Días para la primera cuota", alta_cobra_hasta_dia: "Cobra el mes de alta hasta el día",
   cambio_permitido: "Los afiliados cambian de categoría", cambio_desde: "Cambios desde el día", cambio_hasta: "Cambios hasta el día", cambio_rige: "El cambio rige",
@@ -21,6 +21,7 @@ function titulo(c: Cambio) {
     case "afiliados_alta": return "Alta en la peña";
     case "afiliados": return "categoria_id" in c.despues && c.origen === "sistema" ? "Entró en vigencia el cambio de categoría" : "categoria_proxima_id" in c.despues && c.origen === "afiliado"
       ? (c.despues.categoria_proxima_id ? "Pidió cambiar de categoría" : "Dejó sin efecto el cambio de categoría") : "Cambio en la ficha";
+    case "datos_personales": return "Datos personales";
     case "solicitudes": return `Solicitud ${c.despues.estado}: ${c.sujeto}`;
     case "categorias_alta": return `Categoría nueva: ${c.sujeto}`;
     case "categorias": return `Categoría ${c.sujeto}`;

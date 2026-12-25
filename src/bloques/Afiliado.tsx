@@ -3,17 +3,21 @@ import { AFILIACION, fechaCorta, fechaLarga, mayuscula, numeroSocio, periodo } f
 import { Bandera } from "../componentes/Bandera.tsx";
 import { detalleCuota } from "../componentes/Cuotas.tsx";
 import { FotoEditable } from "../componentes/Foto.tsx";
+import { BANDERA } from "./distribucion.ts";
 import { useDatos } from "../datos/Datos.tsx";
 import { cambiarFoto } from "../servicios/afiliacion.ts";
 
 export function Portada() {
-  const { afiliado: a, recargar } = useDatos();
+  const { afiliado: a, cuotas, personales: p, recargar } = useDatos();
+  const debe = cuotas.some((c) => c.estado === "vencida");
   return <div className="portada">
-    <Bandera escudo={0.86} className="h-60 sm:h-96" />
+    {BANDERA.inicio && <Bandera escudo={0.86} className="h-60 sm:h-96" />}
     <div className="portada-datos">
       <p className="portada-nombre">{a.nombre} {a.apellido}</p>
       <FotoEditable a={a} className="w-28 sm:w-36" guardar={async (foto) => { await cambiarFoto(foto); await recargar(); }} />
-      <p className="portada-numero"><span className="block">Afiliado</span><span className="titulo block text-7xl tabular-nums sm:text-9xl">{numeroSocio(a.numero_afiliado)}</span></p>
+      <p className="portada-numero"><span className="block">Afiliado</span><span className="titulo block text-7xl tabular-nums sm:text-9xl">{numeroSocio(a.numero_afiliado)}</span>
+        <Link to="/cuotas" className={`situacion ${debe ? "situacion-debe" : ""}`}>{debe ? "Cuotas impagas" : "Al día"}</Link></p>
+      <Link to="/perfil" className="boton boton-linea portada-perfil">{p?.dni && p.fecha_nacimiento && p.telefono && p.domicilio ? "Mi perfil" : "Completar mi perfil"}</Link>
     </div>
   </div>;
 }

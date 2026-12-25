@@ -22,8 +22,8 @@ function Bolilla({ n, demora }: { n: number; demora: number }) {
   return <span className="bolilla titulo"><span aria-hidden>{texto}</span><span className="sr-only">Número {final}</span></span>;
 }
 
-/** Ganadores agrupados por categoría. "propio" es la ficha de quien mira. */
-export function Ganadores({ lista, girar = false, propio }: { lista: Ganador[]; girar?: boolean; propio?: string }) {
+/** Ganadores agrupados por categoría. "propio" es la ficha de quien mira. "conteo" dice entre cuántos se sorteó: solo para el panel. */
+export function Ganadores({ lista, girar = false, propio, conteo = false }: { lista: Ganador[]; girar?: boolean; propio?: string; conteo?: boolean }) {
   const mover = girar && !quieto();
   const categorias = [...new Set(lista.map((g) => g.categoria))];
   // Con muchos ganadores se acorta el paso para que todo termine en unos cinco segundos.
@@ -32,7 +32,7 @@ export function Ganadores({ lista, girar = false, propio }: { lista: Ganador[]; 
     const suyos = lista.filter((g) => g.categoria === c);
     return <section key={c} aria-label={c}>
       <div className="flex flex-wrap items-baseline justify-between gap-x-4"><h3 className="text-lg font-bold">{c}</h3>
-        <span className="text-[.95rem]">Entre {suyos[0].participantes} {suyos[0].participantes === 1 ? "afiliado" : "afiliados"}</span></div>
+        {conteo && <span className="text-[.95rem]">Entre {suyos[0].participantes} {suyos[0].participantes === 1 ? "afiliado" : "afiliados"}</span>}</div>
       <ul className="mt-2">{suyos.map((g) => {
         const demora = mover ? 700 + lista.indexOf(g) * paso : 0, mio = Boolean(propio) && g.afiliado_id === propio;
         return <li key={g.orden} className={`ganador ${mio ? "ganador-mio" : ""}`}>

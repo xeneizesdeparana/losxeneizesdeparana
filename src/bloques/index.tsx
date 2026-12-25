@@ -4,6 +4,7 @@ import { ElegirCategoria } from "./Categorias.tsx";
 import { MisCuotas, MisPagos, ResumenCuotas } from "./Cuotas.tsx";
 import { Noticias } from "./Noticias.tsx";
 import { Debito, PagoManual } from "./Pagar.tsx";
+import { CambiarClave, DatosContacto, DatosPersonales } from "./Perfil.tsx";
 import { Sorteos } from "./Sorteos.tsx";
 
 interface Bloque {
@@ -32,6 +33,9 @@ const lista = {
   mis_pagos: { Vista: MisPagos, titulo: "Historial de pagos", ficha: true },
   pago_manual: { Vista: PagoManual, titulo: "Pagar cuota manualmente", ficha: true, tarjeta: true },
   debito: { Vista: Debito, titulo: "Débito automático mensual", ficha: true, tarjeta: true },
+  datos_personales: { Vista: DatosPersonales, titulo: "Datos personales", ficha: true, tarjeta: true },
+  datos_contacto: { Vista: DatosContacto, titulo: "Datos de contacto", ficha: true, tarjeta: true },
+  cambiar_clave: { Vista: CambiarClave, titulo: "Contraseña", ficha: true, tarjeta: true },
   sorteos: { Vista: Sorteos, titulo: "Sorteos" },
   noticias: { Vista: Noticias, titulo: "Social" },
 } satisfies Record<string, Bloque>;

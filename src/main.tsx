@@ -6,6 +6,7 @@ import "@fontsource/bruno-ace/latin.css";
 import "./estilos.css";
 import { configurada } from "./comun/config.ts";
 import { SECCIONES } from "./bloques/distribucion.ts";
+import { PaginaNoticia } from "./bloques/Noticias.tsx";
 import { Seccion } from "./bloques/Seccion.tsx";
 import { Marco } from "./componentes/Marco.tsx";
 import { Con, ConDatos, SoloAdministradores, SoloAfiliados, SoloMiembros } from "./datos/Datos.tsx";
@@ -53,6 +54,7 @@ createRoot(document.getElementById("raiz")!).render(<StrictMode>
         </Route>
         <Route element={<SoloMiembros />}>
           {rutas("miembros")}
+          <Route path="/social/:id" element={<PaginaNoticia />} />
         </Route>
         <Route path="/admin" element={<SoloAdministradores />}>
           <Route index element={<SeguimientoCuotas />} />

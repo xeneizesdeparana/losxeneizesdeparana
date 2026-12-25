@@ -20,3 +20,11 @@ export function hoy() {
   return { anio, mes, dia, iso: `${anio}-${String(mes).padStart(2, "0")}-${String(dia).padStart(2, "0")}` };
 }
 export const AFILIACION = { activo: "Activa", suspendido: "Suspendida", baja: "Dada de baja" };
+/** Corta un texto largo en una palabra entera. Los cortos vuelven iguales. */
+export function recortar(t: string, letras = 220, renglones = 5) {
+  const partes = t.split("\n");
+  const c = partes.length > renglones ? partes.slice(0, renglones).join("\n") : t;
+  // El margen evita un "ver más" que solo muestre un par de palabras.
+  if (c.length <= letras + 40) return c === t ? t : c.trimEnd();
+  return c.slice(0, letras).replace(/\s+\S*$/, "").replace(/[\s.,;:]+$/, "");
+}

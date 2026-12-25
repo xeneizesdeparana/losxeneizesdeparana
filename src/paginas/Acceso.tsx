@@ -1,17 +1,19 @@
 import { type FormEvent, type ReactNode, useState } from "react";
-import { Link, Navigate, useNavigate } from "react-router-dom";
+import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { config, urlApp } from "../comun/config.ts";
-import { Aviso, Boton, Campo } from "../componentes/Basicos.tsx";
+import { Aviso, Boton, Campo, CampoClave } from "../componentes/Basicos.tsx";
 import { Bandera } from "../componentes/Bandera.tsx";
+import { CAMPOS_CONTACTO, CAMPOS_IDENTIDAD, CamposPersonales, leerCampos } from "../componentes/Personales.tsx";
+import { BANDERA } from "../bloques/distribucion.ts";
 import { BotonModo } from "../componentes/Modo.tsx";
 import { supabase } from "../servicios/supabase.ts";
 import { useSesion } from "../sesion/Sesion.tsx";
 
 function Hoja({ titulo, children }: { titulo: string; children: ReactNode }) {
-  return <div className="acceso">
-    <Bandera className="h-60 lg:h-full" />
+  return <div className={BANDERA.acceso ? "acceso" : "acceso acceso-simple"}>
+    {BANDERA.acceso && <Bandera className="h-60 lg:h-full" />}
     <main className="flex flex-col justify-center gap-7 px-6 py-8 sm:px-12">
-      <div className="flex items-center justify-between gap-4"><p className="titulo text-2xl">{config.pena}</p><BotonModo /></div>
+      <div className="flex items-center justify-between gap-4"><p className="titulo flex items-center gap-3 text-2xl">{!BANDERA.acceso && <img src={`${import.meta.env.BASE_URL}escudo.png`} alt="" width="560" height="454" className="w-20" />}{config.pena}</p><BotonModo /></div>
       <h1 className="titulo text-5xl text-acento sm:text-6xl">{titulo}</h1>
       <div className="w-full max-w-sm">{children}</div>
     </main>
@@ -20,8 +22,9 @@ function Hoja({ titulo, children }: { titulo: string; children: ReactNode }) {
 
 export function Ingresar() {
   const { sesion } = useSesion();
+  const de: string = useLocation().state?.de ?? "/"; // un enlace compartido vuelve a su publicación
   const [error, setError] = useState(""), [ocupado, setOcupado] = useState(false);
-  if (sesion) return <Navigate to="/" replace />;
+  if (sesion) return <Navigate to={de} replace />;
   async function enviar(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
@@ -34,8 +37,9 @@ export function Ingresar() {
   }
   return <Hoja titulo="Entrá a tu peña">
     <form onSubmit={enviar} className="grid gap-5">
+      {de.startsWith("/social/") && <p>Ingresá para ver la publicación que te compartieron.</p>}
       <Campo etiqueta="Correo" name="email" type="email" autoComplete="username" required />
-      <Campo etiqueta="Contraseña" name="clave" type="password" autoComplete="current-password" required />
+      <CampoClave etiqueta="Contraseña" name="clave" autoComplete="current-password" required />
       {error && <Aviso>{error}</Aviso>}
       <Boton type="submit" ocupado={ocupado}>{ocupado ? "Ingresando" : "Ingresar"}</Boton>
       <Link to="/recuperar" className="enlace">Olvidé mi contraseña</Link>
@@ -51,10 +55,11 @@ export function Registro() {
   async function enviar(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const f = new FormData(e.currentTarget), dato = (n: string) => String(f.get(n)).trim();
+    if (f.get("clave") !== f.get("repetida")) return setError("Las dos contraseñas no coinciden.");
     setOcupado(true); setError("");
     const { data, error } = await supabase.auth.signUp({
       email: dato("email"), password: String(f.get("clave")),
-      options: { data: { nombre: dato("nombre"), apellido: dato("apellido") }, emailRedirectTo: `${urlApp}?retorno=registro` },
+      options: { data: { nombre: dato("nombre"), apellido: dato("apellido"), ...leerCampos(f, [...CAMPOS_IDENTIDAD, ...CAMPOS_CONTACTO]) }, emailRedirectTo: `${urlApp}?retorno=registro` },
     });
     setOcupado(false);
     if (error) {
@@ -71,9 +76,11 @@ export function Registro() {
         <div className="grid gap-5 sm:grid-cols-2">
           <Campo etiqueta="Nombre" name="nombre" autoComplete="given-name" maxLength={80} required />
           <Campo etiqueta="Apellido" name="apellido" autoComplete="family-name" maxLength={80} required />
+          <CamposPersonales campos={[...CAMPOS_IDENTIDAD, ...CAMPOS_CONTACTO]} />
         </div>
         <Campo etiqueta="Correo" name="email" type="email" autoComplete="username" required />
-        <Campo etiqueta="Contraseña" ayuda="Mínimo 8 caracteres." name="clave" type="password" autoComplete="new-password" minLength={8} required />
+        <CampoClave etiqueta="Contraseña" ayuda="Mínimo 8 caracteres." name="clave" autoComplete="new-password" minLength={8} required />
+        <CampoClave etiqueta="Repetí la contraseña" name="repetida" autoComplete="new-password" required />
         <p>La administración revisa cada registro. Al aprobarlo recibís tu número de afiliado y tu categoría.</p>
         {error && <Aviso>{error}</Aviso>}
         <Boton type="submit" ocupado={ocupado}>{ocupado ? "Creando la cuenta" : "Crear mi cuenta"}</Boton>
@@ -120,7 +127,7 @@ export function NuevaClave() {
     {lista && !sesion
       ? <div className="grid gap-5"><Aviso>El enlace venció o se abrió en otro navegador. Pedí uno nuevo desde acá.</Aviso><Link to="/recuperar" className="enlace">Pedir otro enlace</Link></div>
       : <form onSubmit={enviar} className="grid gap-5">
-        <Campo etiqueta="Contraseña nueva" ayuda="Mínimo 8 caracteres." name="clave" type="password" autoComplete="new-password" minLength={8} required />
+        <CampoClave etiqueta="Contraseña nueva" ayuda="Mínimo 8 caracteres." name="clave" autoComplete="new-password" minLength={8} required />
         {error && <Aviso>{error}</Aviso>}
         <Boton type="submit" ocupado={ocupado}>Guardar contraseña</Boton>
       </form>}

@@ -93,6 +93,11 @@
 
   .ficha { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.1rem 1.5rem; }
   .ficha dt { font-size: .9rem; color: var(--suave); } .ficha dd { font-weight: 600; font-size: 1.12rem; line-height: 1.25; } .ficha .chica { font-weight: 400; font-size: .95rem; }
+  .datos > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .1rem 1.5rem; padding: .7rem 0; border-top: 1px solid var(--linea); }
+  .datos dt { color: var(--suave); } .datos dd { font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
+  .situacion { display: inline-block; margin-top: .5rem; padding: .3rem .7rem; background: var(--acento); color: var(--sobre); font-weight: 600; }
+  .situacion-debe { background: var(--rojo); color: #fff; }
+  .portada-perfil { grid-column: 1 / -1; justify-self: stretch; }
   .beneficio { padding-left: 1.7rem; position: relative; }
   .beneficio::before { content: ""; position: absolute; left: 0; top: .22em; width: 1.05rem; height: 1.05rem; background: var(--acento); clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%); }
 
@@ -145,6 +150,7 @@
   .globo { margin-left: .4rem; padding-inline: .4rem; background: #f9be3d; color: #222e46; }
 
   /* -------------------------------------------------------------- Acceso */
+  .acceso-simple main { width: 100%; max-width: 34rem; margin-inline: auto; }
   .acceso { display: grid; overflow: clip; min-height: 100dvh; grid-template-rows: auto 1fr; }
   .franja { width: 9rem; height: 1.1rem; background: linear-gradient(90deg, #16284f 33%, #f9be3d 33% 67%, #16284f 67%) 0 0 / 9rem; border: 1px solid var(--linea); }
   @media (prefers-reduced-motion: no-preference) { .franja { animation: franja 1.1s linear infinite; } }
@@ -153,12 +159,13 @@
   @media (width >= 40rem) {
     .hoja { padding: 1.75rem 1.75rem 2rem; } .hoja-dato { margin: -1.75rem -1.75rem 0; padding-inline: 1.75rem; }
     .portada-datos { grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; column-gap: 2rem; }
-    .portada-nombre { grid-column: auto; }
+    .portada-nombre { grid-column: auto; } .portada-perfil { grid-column: 1 / -1; justify-self: start; }
     .movimientos thead { position: static; width: auto; height: auto; clip-path: none; text-align: left; }
     .movimientos tr { display: table-row; }
     .movimientos :is(th, td) { padding: .9rem 1rem .9rem 0; border-top: 1px solid var(--linea); vertical-align: top; }
     .movimientos th { border: 0; } .movimientos :is(td[data-t="Importe"], th:last-child) { text-align: right; padding-right: 0; }
   }
+  @media (width < 60rem) { .solo-ancho { display: none !important; } }
   @media (width < 40rem) { .apertura-titulo span.titulo { display: none; } }
   @media (width >= 60rem) {
     .fila[data-cantidad="2"] { grid-template-columns: repeat(2, minmax(0, 1fr)); } .fila[data-cantidad="3"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -166,6 +173,6 @@
     .navegacion a { font-size: 1.3rem; min-height: 2.75rem; padding: 0 .7rem; border-top: 0; border-bottom: 3px solid transparent; }
     .navegacion a[aria-current="page"] { color: var(--acento); border-color: var(--acento); }
     .planilla > li > a { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.6fr) 9rem; align-items: center; }
-    .acceso { grid-template: minmax(0, 1fr) / 1.15fr 1fr; min-height: max(100dvh, 42rem); height: 100dvh; }
+    .acceso:not(.acceso-simple) { grid-template: minmax(0, 1fr) / 1.15fr 1fr; min-height: max(100dvh, 42rem); height: 100dvh; }
   }
 }

@@ -5,13 +5,15 @@ import { fechaCorta, fechaLarga, hoy, mayuscula, MESES, numeroSocio, periodo, pe
 import { Aviso, Boton, Campo, Selector, Tilde } from "../../componentes/Basicos.tsx";
 import { ListaCuotas, TablaPagos } from "../../componentes/Cuotas.tsx";
 import { Foto, FotoEditable } from "../../componentes/Foto.tsx";
+import { CAMPOS_CONTACTO, CAMPOS_IDENTIDAD, CamposPersonales, leerCampos } from "../../componentes/Personales.tsx";
 import { ListaCambios } from "../../componentes/ListaCambios.tsx";
 import { useAccion } from "../../datos/accion.ts";
 import { type FichaCompleta, leerFicha, leerReglas } from "../../datos/consultas.ts";
 import { useCuenta, usePuede } from "../../datos/Datos.tsx";
 import { actualizarAfiliado, agregarCuota, deshacerPago, editarCuota, quitarFicha, registrarPago } from "../../servicios/administracion.ts";
+import { guardarPersonales } from "../../servicios/perfil.ts";
 import { supabase } from "../../servicios/supabase.ts";
-import type { Afiliado, Categoria, Cuota, EstadoAfiliado, Pago, Reglas } from "../../tipos.ts";
+import type { Afiliado, Categoria, Cuota, EstadoAfiliado, Pago, Personales, Reglas } from "../../tipos.ts";
 
 type Datos = { ficha: FichaCompleta | null; categorias: Categoria[]; reglas: Reglas };
 
@@ -45,6 +47,7 @@ export function DetalleAfiliado() {
         {s?.estado === "activa" ? `Tiene débito automático${s.proximo_cobro ? `, próximo cobro el ${fechaLarga(s.proximo_cobro)}` : ""}.` : s?.estado === "pausada" ? "Su débito automático está pausado." : "No usa débito automático."}</p>
       {a.proxima && <p className="mt-1">Pasa a <strong>{a.proxima.nombre}</strong> desde el {fechaLarga(a.categoria_proxima_desde!)}.</p>}</div></div></div>
     {puede("fichas", "vencimientos") ? <Edicion key={`e${version}`} datos={datos} alGuardar={cambio} /> : <Resumen a={a} general={datos.reglas.dia_vencimiento} />}
+    {puede("fichas") && <EdicionPersonales key={`d${version}`} afiliado={a.id} p={datos.ficha.personales} alGuardar={cambio} />}
     <section aria-labelledby="t-c"><h2 id="t-c" className="titulo mb-5 text-2xl">Cuotas</h2>
       <ListaCuotas cuotas={cuotas} editar={puede("pagos", "vencimientos", "cuotas") ? setCuota : undefined} />{puede("cuotas") && <Agregar afiliado={a.id} alGuardar={cambio} />}</section>
     <section aria-labelledby="t-p"><h2 id="t-p" className="titulo mb-5 text-2xl">Pagos</h2><TablaPagos pagos={pagos} cuotas={cuotas} deshacer={puede("pagos") ? setPago : undefined} /></section>
@@ -140,6 +143,20 @@ function Edicion({ datos: { ficha, categorias, reglas }, alGuardar }: { datos: D
     {pendiente && <Aviso>Guardamos el cambio, pero Mercado Pago no respondió. El débito se ajusta solo en la próxima tarea diaria.</Aviso>}
     <Boton type="submit" ocupado={ocupado} disabled={!cambio || numeroOcupado} className="justify-self-start">Guardar cambios</Boton>
   </form>;
+}
+
+function EdicionPersonales({ afiliado, p, alGuardar }: { afiliado: string; p: Personales | null; alGuardar: () => Promise<void> }) {
+  const { ocupado, error, hacer } = useAccion(), [cambio, setCambio] = useState(false), campos = [...CAMPOS_IDENTIDAD, ...CAMPOS_CONTACTO];
+  function guardar(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const datos = leerCampos(new FormData(e.currentTarget), campos);
+    hacer(async () => { await guardarPersonales(afiliado, datos); await alGuardar(); });
+  }
+  return <form onSubmit={guardar} onChange={() => setCambio(true)} className="hoja" aria-labelledby="t-dp">
+    <h2 id="t-dp" className="titulo text-3xl">Datos personales</h2>
+    <div className="grid gap-4 sm:grid-cols-2"><CamposPersonales campos={campos} valores={p} exigir={false} /></div>
+    {error && <Aviso>{error}</Aviso>}
+    <Boton type="submit" ocupado={ocupado} disabled={!cambio}>Guardar datos personales</Boton></form>;
 }
 
 function EdicionCuota({ c, alGuardar }: { c: Cuota; alGuardar: () => Promise<void> }) {

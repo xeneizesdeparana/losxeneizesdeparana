@@ -2,7 +2,7 @@
 // usuario del token, así que llamar a esta función sin ser administrador no sirve.
 import { cancelarOrden, intentarAjuste } from "../_shared/procesar.ts";
 import { type ContextoUsuario, ErrorNegocio } from "../_shared/tipos.ts";
-import { enlaceInstagram, entero, fecha, importe, rutaFoto, uuid } from "../_shared/validar.ts";
+import { enlaceInstagram, entero, fecha, importe, personales, rutaFoto, uuid } from "../_shared/validar.ts";
 
 const objeto = (v: unknown) => {
   if (typeof v !== "object" || v === null || Array.isArray(v)) throw new ErrorNegocio("datos_invalidos", 400);
@@ -45,6 +45,11 @@ export async function administracion(ctx: ContextoUsuario, c: Record<string, unk
     case "actualizar": {
       const p_datos = Object.fromEntries(Object.entries(CAMPOS).filter(([k]) => k in c).map(([k, validar]) => [k, validar(c[k])]));
       return intentarAjuste(ctx, await ctx.rpc<string | null>("actualizar_afiliado", { p_admin, p_afiliado: uuid(c.afiliado_id), p_datos }));
+    }
+    case "datos_personales": {
+      const { email: _, ...p_datos } = personales(c.datos);
+      await ctx.rpc("actualizar_personales", { p_admin, p_afiliado: uuid(c.afiliado_id), p_datos });
+      return { ok: true };
     }
     case "reglas": {
       const d = objeto(c.datos);

@@ -50,7 +50,7 @@ function Tarjeta({ s, categorias, girar, leer, editar, alSortear }: { s: Sorteo;
     {s.detalle && <p className="whitespace-pre-line wrap-anywhere">{s.detalle}</p>}
     {s.estado === "borrador" ? <ul className="grid gap-3">{s.grupos.map((g) => <li key={g.categoria_id ?? "todas"} className="beneficio wrap-anywhere"><strong>{nombre(g.categoria_id)}</strong>, {g.participan === "al_dia" ? "quienes están al día" : "todos"}: {g.premios.join(", ")}</li>)}</ul>
       // La clave cambia con cada sorteo para que los números vuelvan a girar.
-      : <div aria-live="polite"><Ganadores key={s.fecha_sorteo} lista={s.sorteo_ganadores} girar={girar} /></div>}
+      : <div aria-live="polite"><Ganadores key={s.fecha_sorteo} lista={s.sorteo_ganadores} girar={girar} conteo /></div>}
     {error && <Aviso>{error}</Aviso>}
     {pregunta === "eliminar" && <Confirmar pregunta={`¿Eliminar ${s.nombre}?`} detalle={s.estado === "publicado" ? "También desaparece de la sección Sorteos. No se puede recuperar." : "No se puede recuperar."} boton="Eliminar" ocupado={ocupado}
       aceptar={() => hacer(async () => { await quitarSorteo(s.id); await leer(); })} cancelar={() => setPregunta(undefined)} />}

@@ -66,3 +66,5 @@ export interface Donacion {
   identificador_pago: string | null; fecha_creacion: string; fecha_confirmacion: string | null;
 }
 export interface ResumenDonacion { noticia_id: string | null; noticia: string; total: number; cantidad: number }
+/** Los ve la propia persona y quien administra fichas o solicitudes. */
+export interface Personales { dni: string | null; fecha_nacimiento: string | null; telefono: string | null; domicilio: string | null }

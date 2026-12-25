@@ -63,10 +63,10 @@ export async function crearEntorno() {
   }
 
   /** Una persona que se registra desde la app, con su correo confirmado o no. */
-  async function registrar(nombre = "Beto", confirmado = true) {
+  async function registrar(nombre = "Beto", confirmado = true, datos: Record<string, unknown> = {}) {
     const u = await db.query<{ id: string }>(
       "insert into auth.users(email, email_confirmed_at, raw_user_meta_data) values ($1, $2, $3) returning id",
-      [`${randomUUID()}@ejemplo.test`, confirmado ? new Date() : null, { nombre, apellido: "Nuevo", numero_afiliado: 1, categoria: "Categoría 3" }]);
+      [`${randomUUID()}@ejemplo.test`, confirmado ? new Date() : null, { nombre, apellido: "Nuevo", numero_afiliado: 1, categoria: "Categoría 3", ...datos }]);
     const ctx: ContextoUsuario = { rpc, conexion, checkout: cliente, suscripciones: cliente, appUrl: "https://pena.test/app/", usuarioId: u.rows[0].id };
     return { userId: u.rows[0].id, ctx };
   }
