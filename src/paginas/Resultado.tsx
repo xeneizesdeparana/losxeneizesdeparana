@@ -37,8 +37,11 @@ function useConsulta<T>(consultar: () => Promise<T>, terminado: (r: T) => boolea
   return r;
 }
 
+/** Mercado Pago rechazó el intento, pero el mismo checkout sigue abierto para probar otra vez. */
+const noPaso = (x: { estado: string; detalle: string | null }) => x.estado === "creado" && x.detalle === "waiting_retry";
+
 function textoPago(p: ResumenPago, buscando: boolean): [string, string] {
-  switch (p.estado) {
+  switch (noPaso(p) ? "rechazado" : p.estado) {
     case "aprobado": return ["Cuota pagada", "Mercado Pago confirmó el pago y la cuota ya figura pagada."];
     case "en_proceso": return ["Pago en proceso", "Mercado Pago lo está acreditando. Si elegiste efectivo, pagá el cupón antes de que venza. La cuota se actualiza sola."];
     case "rechazado": return ["Pago rechazado", "No se cobró nada. Probá con otra tarjeta u otro medio de pago."];
@@ -52,7 +55,7 @@ function textoPago(p: ResumenPago, buscando: boolean): [string, string] {
 
 export function ResultadoPago() {
   const { id = "" } = useParams();
-  const { dato: p, error, buscando } = useConsulta(() => consultarPago(id), (x) => x.estado !== "creado", id);
+  const { dato: p, error, buscando } = useConsulta(() => consultarPago(id), (x) => x.estado !== "creado" || noPaso(x), id);
   const [titulo, texto] = error ? ["No pudimos consultar el pago", error] : p ? textoPago(p, buscando) : ["Confirmando el pago", "Estamos consultando a Mercado Pago."];
   const impaga = p && ["rechazado", "cancelado", "creado", "reintegrado"].includes(p.estado) && !buscando;
   return <div className="max-w-xl pt-4" aria-live="polite" aria-busy={buscando}>
@@ -67,7 +70,7 @@ export function ResultadoPago() {
 }
 
 function textoDonacion(d: EstadoDonacion, buscando: boolean): [string, string] {
-  switch (d.estado) {
+  switch (noPaso(d) ? "rechazado" : d.estado) {
     case "aprobado": return ["Gracias por donar", "Mercado Pago confirmó tu donación a la peña."];
     case "en_proceso": return ["Donación en proceso", "Mercado Pago la está acreditando. Si elegiste efectivo, pagá el cupón antes de que venza."];
     case "rechazado": return ["La donación no pasó", "No se cobró nada. Podés probar con otro medio de pago u otro monto."];
@@ -80,7 +83,7 @@ function textoDonacion(d: EstadoDonacion, buscando: boolean): [string, string] {
 
 export function ResultadoDonacion() {
   const { id = "" } = useParams();
-  const { dato: d, error, buscando } = useConsulta(() => consultarDonacion(id), (x) => x.estado !== "creado", id);
+  const { dato: d, error, buscando } = useConsulta(() => consultarDonacion(id), (x) => x.estado !== "creado" || noPaso(x), id);
   const [titulo, texto] = error ? ["No pudimos consultar la donación", error] : d ? textoDonacion(d, buscando) : ["Confirmando la donación", "Estamos consultando a Mercado Pago."];
   return <div className="max-w-xl pt-4" aria-live="polite" aria-busy={buscando}>
     <h1 className="titulo text-5xl text-acento sm:text-6xl">{titulo}</h1>

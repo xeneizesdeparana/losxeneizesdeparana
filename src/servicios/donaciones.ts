@@ -2,7 +2,7 @@ import { ErrorApp } from "../comun/errores.ts";
 import type { Donacion, EstadoPago, ResumenDonacion } from "../tipos.ts";
 import { llamar, supabase } from "./supabase.ts";
 
-export interface EstadoDonacion { donacion_id: string; estado: EstadoPago; importe: number; noticia: string }
+export interface EstadoDonacion { donacion_id: string; estado: EstadoPago; detalle: string | null; importe: number; noticia: string }
 
 /** Falso mientras no haya una cuenta de Mercado Pago conectada. Ante la duda, no se ofrece. */
 export async function sePuedeDonar() {

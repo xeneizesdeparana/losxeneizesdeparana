@@ -44,6 +44,12 @@ describe("donaciones", () => {
     await e.notificar(a.ctx, "order", d.orden);
     expect((await fila(d.id)).estado).toBe("reintegrado");
   });
+  it("un rechazo que se puede reintentar no queda como acreditándose", async () => {
+    const d = await crear();
+    e.mp.orden(d.orden, "action_required", "waiting_retry");
+    expect(await donar(a.ctx, { accion: "estado", donacion_id: d.id })).toMatchObject({ estado: "creado", detalle: "waiting_retry" });
+    expect((await crear()).orden).toBe(d.orden);
+  });
   it("no tiene mínimo, pero no acepta cero, negativos ni textos", async () => {
     expect((await fila((await crear(0.01)).id)).importe).toBe("0.01");
     for (const malo of [0, -5, "", "abc", null, 1e12, 0.001]) await expect(crear(malo), String(malo)).rejects.toThrow("importe_invalido");

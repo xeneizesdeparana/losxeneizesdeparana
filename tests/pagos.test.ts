@@ -54,6 +54,17 @@ describe("pago manual", () => {
     expect((await estados())[0]).not.toBe("en_proceso");
     expect((await pagar()).orden).not.toBe(p.orden);
   });
+  it("un rechazo que se puede reintentar deja la cuota impaga y se puede pagar después", async () => {
+    const p = await pagar(), antes = await estados();
+    e.mp.orden(p.orden, "action_required", "waiting_retry");
+    await e.notificar(a.ctx, "order", p.orden);
+    expect(await estados()).toEqual(antes);
+    expect((await e.pagos(a.id))[0]).toMatchObject({ estado: "creado", estado_detalle: "waiting_retry" });
+    expect((await pagar()).orden).toBe(p.orden);
+    e.mp.orden(p.orden, "processed", "accredited");
+    await e.notificar(a.ctx, "order", p.orden);
+    expect(await estados()).toEqual(["pagada"]);
+  });
   it("cambia de medio cancelando la orden anterior", async () => {
     const p = await pagar();
     e.mp.orden(p.orden, "action_required", "waiting_payment");

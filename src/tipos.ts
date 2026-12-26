@@ -26,7 +26,7 @@ export interface Suscripcion {
   id: string; estado: EstadoSuscripcion; importe: number; email_pagador: string; proximo_cobro: string | null;
   fecha_alta: string; fecha_cancelacion: string | null;
 }
-export interface ResumenPago { pago_id: string; estado: EstadoPago; importe: number; cuota_id: string; mes: number; anio: number }
+export interface ResumenPago { pago_id: string; estado: EstadoPago; detalle: string | null; importe: number; cuota_id: string; mes: number; anio: number }
 
 export interface Solicitud { user_id: string; nombre: string; apellido: string; email: string; estado: "pendiente" | "aprobada" | "rechazada"; fecha: string }
 /** Una fila del seguimiento anual. "meses" va de "1" a "12" y solo trae las cuotas emitidas. */
