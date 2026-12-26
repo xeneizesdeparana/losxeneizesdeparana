@@ -8,6 +8,15 @@ export async function leerSeguimiento(anio: number) {
   if (error) throw new ErrorApp(error.message);
   return data as Seguimiento[];
 }
+/** Del último al primer año con cuotas emitidas; el actual está siempre. */
+export async function leerAnios(actual: number) {
+  const punta = (ascending: boolean) => supabase.from("cuotas").select("periodo_anio").order("periodo_anio", { ascending }).limit(1);
+  const r = await Promise.all([punta(true), punta(false)]);
+  for (const { error } of r) if (error) throw new ErrorApp(error.message);
+  const puntas = [actual, ...r.flatMap(({ data }) => (data ?? []).map((c) => Number(c.periodo_anio)))];
+  const desde = Math.min(...puntas), hasta = Math.max(...puntas);
+  return Array.from({ length: hasta - desde + 1 }, (_, i) => hasta - i);
+}
 export const aprobarSolicitud = (d: { user_id: string; nombre: string; apellido: string; categoria_id: string; fecha_alta: string }) =>
   llamar<{ afiliado_id: string; numero_afiliado: number }>("administracion", { accion: "aprobar", ...d });
 export const rechazarSolicitud = (user_id: string) => llamar("administracion", { accion: "rechazar", user_id });

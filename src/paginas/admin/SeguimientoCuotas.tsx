@@ -4,25 +4,24 @@ import { mensaje } from "../../comun/errores.ts";
 import { hoy, MESES, numeroSocio, pesos } from "../../comun/formato.ts";
 import { Aviso, Campo, Selector } from "../../componentes/Basicos.tsx";
 import { Anios, ESTADO_CUOTA } from "../../componentes/Cuotas.tsx";
-import { leerSeguimiento } from "../../servicios/administracion.ts";
+import { leerAnios, leerSeguimiento } from "../../servicios/administracion.ts";
 import type { EstadoCuota, Seguimiento } from "../../tipos.ts";
 import { Pestanas } from "./Pestanas.tsx";
 
 const plano = (t: string) => t.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
-const ANIOS_VISIBLES = 3;
 
 export function SeguimientoCuotas() {
   const actual = hoy().anio;
-  const [anio, setAnio] = useState(actual);
+  const [anio, setAnio] = useState(actual), [anios, setAnios] = useState([actual]);
   const [filas, setFilas] = useState<Seguimiento[]>(), [error, setError] = useState("");
   const [texto, setTexto] = useState(""), [situacion, setSituacion] = useState("todos"), [categoria, setCategoria] = useState("");
+  useEffect(() => { leerAnios(actual).then(setAnios, (e) => setError(mensaje(e))); }, [actual]);
   useEffect(() => {
     let vigente = true;
     leerSeguimiento(anio).then((f) => { if (vigente) { setFilas(f); setError(""); } }, (e) => { if (vigente) setError(mensaje(e)); });
     return () => { vigente = false; };
   }, [anio]);
 
-  const anios = Array.from({ length: ANIOS_VISIBLES }, (_, i) => actual - i);
   const buscado = plano(texto.trim());
   const visibles = (filas ?? []).filter((f) =>
     (!buscado || plano(`${f.nombre} ${f.apellido} ${f.nombre} ${numeroSocio(f.numero_afiliado)}`).includes(buscado))
