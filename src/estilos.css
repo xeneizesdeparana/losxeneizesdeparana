@@ -202,7 +202,8 @@
 
   /* -------------------------------------------------------------- Acceso */
   /* La cancha y su sombra son iguales en los cuatro temas; solo cambia el recuadro. */
-  .acceso { display: grid; place-items: center; min-height: 100dvh; padding: 1.25rem 1rem; isolation: isolate; }
+  /* El recorte evita que un hincha, al tirarse, ensanche la página y corra todo en el celular. */
+  .acceso { display: grid; place-items: center; min-height: 100dvh; padding: 1.25rem 1rem; isolation: isolate; overflow-x: clip; }
   .acceso::before { content: ""; position: fixed; inset: 0 0 auto; z-index: -1; height: 100lvh; background: linear-gradient(rgb(10 20 46 / .76), rgb(10 20 46 / .76)), url("./imagenes/cancha-celular.webp") center / cover #16284f; }
   /* Con desfile se reserva lugar arriba para los hinchas; si sobra alto, queda centrado igual. */
   .acceso[data-desfile] { display: flex; flex-direction: column; padding-block: 0; }
