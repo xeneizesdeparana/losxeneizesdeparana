@@ -1,11 +1,13 @@
 import { ErrorApp } from "../comun/errores.ts";
 import { llamar, supabase } from "./supabase.ts";
 
-export interface Anuncio { id: string; titulo: string; texto: string }
+export interface Anuncio { id: string; titulo: string; texto: string; cada_horas: number | null }
 export interface EstadoApp { mantenimiento: { titulo: string; texto: string } | null; aviso: Anuncio | null }
 export interface AjustesEstado {
   mantenimiento: boolean; mantenimiento_titulo: string; mantenimiento_texto: string;
   aviso_activo: boolean; aviso_titulo: string; aviso_texto: string; aviso_desde: string | null; aviso_hasta: string | null;
+  /** null = una sola vez, 0 = cada vez que entran, n = cada n horas */
+  aviso_cada_horas: number | null;
 }
 
 export async function leerEstadoApp() {
@@ -25,4 +27,4 @@ export async function esGeneral(userId: string) {
   return Boolean(data?.general);
 }
 export const guardarMantenimiento = (d: { activo: boolean; titulo: string; texto: string }) => llamar("administracion", { accion: "mantenimiento", ...d });
-export const guardarAviso = (d: { activo: boolean; titulo: string; texto: string; desde: string; hasta: string }) => llamar("administracion", { accion: "aviso", ...d });
+export const guardarAviso = (d: { activo: boolean; titulo: string; texto: string; desde: string; hasta: string; cada_horas: number | null }) => llamar("administracion", { accion: "aviso", ...d });

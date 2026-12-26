@@ -10,6 +10,12 @@ export const fecha = (v: unknown) => {
     || Number.isNaN(Date.parse(v)) || new Date(v).toISOString().slice(0, 10) !== v) throw new ErrorNegocio("fecha_invalida", 400);
   return v;
 };
+/** "2027-04-12T22:00", en hora argentina. */
+export const diaHora = (v: unknown) => {
+  const [dia, hora = ""] = String(v ?? "").split("T");
+  if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(hora)) throw new ErrorNegocio("fecha_invalida", 400);
+  return `${fecha(dia)}T${hora}:00-03:00`;
+};
 export const entero = (v: unknown, desde: number, hasta: number) => {
   const n = v === "" || v === null ? NaN : Number(v);
   if (!Number.isInteger(n) || n < desde || n > hasta) throw new ErrorNegocio("numero_invalido", 400);

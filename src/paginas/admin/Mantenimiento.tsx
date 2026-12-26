@@ -1,7 +1,8 @@
 import { type FormEvent, useCallback, useEffect, useState } from "react";
 import { urlApp } from "../../comun/config.ts";
-import { fechaConDia, fechaCorta, hoy } from "../../comun/formato.ts";
-import { Area, Aviso, Boton, Campo, Confirmar } from "../../componentes/Basicos.tsx";
+import { diaHora, fechaConDia, fechaHora, hoy } from "../../comun/formato.ts";
+import { Area, Aviso, Boton, Campo, Confirmar, Selector } from "../../componentes/Basicos.tsx";
+import { Hora } from "../../componentes/Hora.tsx";
 import { useAccion } from "../../datos/accion.ts";
 import { Anuncio } from "../../mantenimiento/Anuncio.tsx";
 import { useEstadoApp } from "../../mantenimiento/Puerta.tsx";
@@ -48,49 +49,75 @@ function Cierre({ d, leer }: Props) {
   </section>;
 }
 
-const masDias = (n: number) => { const f = new Date(`${hoy().iso}T12:00:00Z`); f.setUTCDate(f.getUTCDate() + n); return f.toISOString().slice(0, 10); };
+/** Ahora más unas horas, en pasos de 5 minutos como los que se pueden elegir. */
+const enHoras = (n: number) => diaHora(new Date(Math.floor(Date.now() / 300_000) * 300_000 + n * 3_600_000));
+const diaSiguiente = (dia: string) => diaHora(new Date(new Date(`${dia}T12:00:00-03:00`).getTime() + 86_400_000)).slice(0, 10);
+
+function DiaHora({ dia, hora, valor, cambiar, min }: { dia: string; hora: string; valor: string; cambiar: (v: string) => void; min?: string }) {
+  const [d, h] = valor.split("T");
+  return <div className="grid gap-4 sm:grid-cols-2">
+    <Campo etiqueta={dia} type="date" min={min} max="2099-12-31" value={d} onChange={(e) => cambiar(`${e.target.value}T${h}`)} required />
+    <Hora etiqueta={hora} valor={h} cambiar={(x) => cambiar(`${d}T${x}`)} obligatoria /></div>;
+}
+
+type Repite = "una" | "siempre" | "horas" | "dias";
+const repeticion = (h: number | null): [Repite, string] => h === null ? ["una", "1"] : h === 0 ? ["siempre", "1"] : h % 24 ? ["horas", String(h)] : ["dias", String(h / 24)];
 
 function Generador({ d, leer }: Props) {
   const { ocupado, error, listo, hacer } = useAccion(), [previa, setPrevia] = useState(false);
   const [titulo, setTitulo] = useState(d.aviso_titulo), [texto, setTexto] = useState(d.aviso_texto);
-  const [desde, setDesde] = useState(d.aviso_desde ?? hoy().iso), [hasta, setHasta] = useState(d.aviso_hasta ?? masDias(7));
+  const ahora = Date.now(), vencido = Boolean(d.aviso_hasta && Date.parse(d.aviso_hasta) <= ahora), futuro = Boolean(d.aviso_desde && Date.parse(d.aviso_desde) > ahora);
+  // Si el último ya terminó, arranca de nuevo: desde ahora y por 24 horas.
+  const [desde, setDesde] = useState(() => d.aviso_desde && !vencido ? diaHora(d.aviso_desde) : enHoras(0));
+  const [hasta, setHasta] = useState(() => d.aviso_hasta && !vencido ? diaHora(d.aviso_hasta) : enHoras(24));
   const [dia, setDia] = useState(""), [de, setDe] = useState(""), [a, setA] = useState("");
-  const datos = { titulo: titulo.trim(), texto: texto.trim(), desde, hasta };
-  const vencido = Boolean(d.aviso_hasta && d.aviso_hasta < hoy().iso), futuro = Boolean(d.aviso_desde && d.aviso_desde > hoy().iso);
-  const estado = !d.aviso_activo ? "Sin mostrar" : vencido ? "Ya terminó" : futuro ? `Empieza el ${fechaCorta(d.aviso_desde!)}` : `Se muestra hasta el ${fechaCorta(d.aviso_hasta!)}`;
+  const [repite, setRepite] = useState(() => repeticion(d.aviso_cada_horas)[0]), [cuantas, setCuantas] = useState(() => repeticion(d.aviso_cada_horas)[1]);
+  const cada_horas = repite === "una" ? null : repite === "siempre" ? 0 : Number(cuantas) * (repite === "dias" ? 24 : 1);
+  const datos = { titulo: titulo.trim(), texto: texto.trim(), desde, hasta, cada_horas };
+  const problema = hasta <= desde ? "El aviso tiene que terminar después de empezar." : hasta <= diaHora(new Date()) ? "La hora en que termina el aviso ya pasó." : "";
+  const estado = !d.aviso_activo ? "Sin mostrar" : vencido ? "Ya terminó" : futuro ? `Empieza el ${fechaHora(d.aviso_desde!)}` : `Se muestra hasta el ${fechaHora(d.aviso_hasta!)}`;
   function armar() {
     const horario = de && a ? `, de ${de} a ${a}` : de ? `, desde las ${de}` : "";
     setTitulo("Mantenimiento programado");
     setTexto(`El ${fechaConDia(dia)}${horario}, la app va a estar en mantenimiento.\n\nDurante ese tiempo no vas a poder entrar ni pagar cuotas. Si tenés algo pendiente, hacelo antes.`);
-    if (desde > dia) setDesde(hoy().iso);
-    setHasta(dia);
+    // Propone mostrarlo desde ahora hasta que termina el mantenimiento. Después se puede cambiar.
+    const fin = a ? `${de && a <= de ? diaSiguiente(dia) : dia}T${a}` : `${diaSiguiente(dia)}T00:00`;
+    if (desde >= fin) setDesde(enHoras(0));
+    setHasta(fin);
   }
   function mostrar(e: FormEvent) {
     e.preventDefault();
-    hacer(async () => { await guardarAviso({ ...datos, activo: true }); await leer(); }, "Listo. Cada persona lo ve una vez al entrar.");
+    hacer(async () => { await guardarAviso({ ...datos, activo: true }); await leer(); }, "Listo. El aviso ya se muestra a quienes entren.");
   }
   return <section className="hoja" aria-labelledby="t-generador">
     <div><h2 id="t-generador" className="titulo text-3xl">Aviso en pantalla</h2>
       <p className="mt-2"><span className={`marca ${d.aviso_activo && !vencido ? "m-pagada" : ""}`}>{estado}</span></p></div>
-    <p>Un pop-up que aparece al entrar a la app. Cada persona lo ve una vez en cada dispositivo. Si cambiás el título o el texto, vuelve a salir.</p>
+    <p>Un pop-up que aparece al entrar a la app. Cada cuenta lo ve por separado, en cada dispositivo que use. Si cambiás el título o el texto, vuelve a salir.</p>
     <fieldset className="grid gap-4 border-y border-linea py-5"><legend className="sr-only">Armar un aviso de mantenimiento</legend>
       <p className="font-semibold">¿Es por un mantenimiento? Elegí cuándo y te armamos el texto.</p>
       <div className="grid gap-4 sm:grid-cols-3">
         <Campo etiqueta="Día" type="date" min={hoy().iso} max="2099-12-31" value={dia} onChange={(e) => setDia(e.target.value)} />
-        <Campo etiqueta="Desde las" type="time" value={de} onChange={(e) => setDe(e.target.value)} />
-        <Campo etiqueta="Hasta las" type="time" value={a} onChange={(e) => setA(e.target.value)} /></div>
+        <Hora etiqueta="Desde las" valor={de} cambiar={setDe} />
+        <Hora etiqueta="Hasta las" valor={a} cambiar={setA} /></div>
       <Boton variante="linea" disabled={!dia || dia < hoy().iso} onClick={armar}>Armar el texto</Boton></fieldset>
     <form onSubmit={mostrar} className="grid gap-5">
       <Campo etiqueta="Título" value={titulo} onChange={(e) => setTitulo(e.target.value)} maxLength={60} required />
       <Area etiqueta="Texto" value={texto} onChange={(e) => setTexto(e.target.value)} maxLength={600} required />
+      <fieldset className="grid gap-4 border-t border-linea pt-5"><legend className="sr-only">Cuándo se muestra el pop-up</legend>
+        <p><strong>¿Cuándo se muestra el pop-up?</strong> Es aparte del horario del mantenimiento.</p>
+        <DiaHora dia="Aparece el día" hora="A las" valor={desde} cambiar={setDesde} />
+        <DiaHora dia="Deja de aparecer el día" hora="A las" valor={hasta} cambiar={setHasta} min={hoy().iso} />
+        {problema && <Aviso>{problema}</Aviso>}</fieldset>
       <div className="grid gap-4 sm:grid-cols-2">
-        <Campo etiqueta="Se muestra desde" type="date" max={hasta} value={desde} onChange={(e) => setDesde(e.target.value)} required />
-        <Campo etiqueta="Hasta" type="date" min={desde > hoy().iso ? desde : hoy().iso} value={hasta} onChange={(e) => setHasta(e.target.value)} required ayuda="Ese día todavía se ve." /></div>
+        <Selector etiqueta="A cada persona se le muestra" value={repite} onChange={(e) => setRepite(e.target.value as Repite)}>
+          <option value="una">Una sola vez</option><option value="siempre">Cada vez que entra</option><option value="horas">Cada tantas horas</option><option value="dias">Cada tantos días</option></Selector>
+        {(repite === "horas" || repite === "dias") && <Campo etiqueta={repite === "horas" ? "Cada cuántas horas" : "Cada cuántos días"} type="number" inputMode="numeric" min={1} max={repite === "horas" ? 720 : 30} step={1}
+          value={cuantas} onChange={(e) => setCuantas(e.target.value)} required ayuda="Se cuentan desde que lo cierra." />}</div>
       {error && <Aviso>{error}</Aviso>}{listo && <Aviso tipo="info">{listo}</Aviso>}
       <div className="flex flex-wrap gap-3">
-        <Boton type="submit" ocupado={ocupado}>{d.aviso_activo && !vencido ? "Guardar cambios" : "Mostrar aviso"}</Boton>
+        <Boton type="submit" ocupado={ocupado} disabled={Boolean(problema)}>{d.aviso_activo && !vencido ? "Guardar cambios" : "Mostrar aviso"}</Boton>
         <Boton variante="linea" disabled={!datos.titulo || !datos.texto} onClick={() => setPrevia(true)}>Ver cómo queda</Boton>
-        {d.aviso_activo && <Boton variante="texto" ocupado={ocupado} onClick={() => hacer(async () => { await guardarAviso({ titulo: d.aviso_titulo, texto: d.aviso_texto, desde: d.aviso_desde!, hasta: d.aviso_hasta!, activo: false }); await leer(); }, "El aviso ya no se muestra.")}>Dejar de mostrar</Boton>}</div>
+        {d.aviso_activo && <Boton variante="texto" ocupado={ocupado} onClick={() => hacer(async () => { await guardarAviso({ titulo: d.aviso_titulo, texto: d.aviso_texto, desde: diaHora(d.aviso_desde!), hasta: diaHora(d.aviso_hasta!), cada_horas: d.aviso_cada_horas, activo: false }); await leer(); }, "El aviso ya no se muestra.")}>Dejar de mostrar</Boton>}</div>
     </form>
     {previa && <Anuncio titulo={datos.titulo} texto={datos.texto} cerrar={() => setPrevia(false)} />}
   </section>;

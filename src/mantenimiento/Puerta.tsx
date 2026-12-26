@@ -4,8 +4,9 @@ import { Espera } from "../componentes/Basicos.tsx";
 import { Ingresar } from "../paginas/Acceso.tsx";
 import { type EstadoApp, esGeneral, leerEstadoApp } from "../servicios/estado.ts";
 import { useSesion } from "../sesion/Sesion.tsx";
-import { Anuncio, vistoAntes } from "./Anuncio.tsx";
+import { Anuncio } from "./Anuncio.tsx";
 import { EnMantenimiento } from "./EnMantenimiento.tsx";
+import { anotarVisto, olvidarVisita, tocaMostrar } from "./visto.ts";
 
 const ABIERTA: EstadoApp = { mantenimiento: null, aviso: null };
 const Contexto = createContext<EstadoApp & { actualizar: () => Promise<void> }>({ ...ABIERTA, actualizar: async () => {} });
@@ -14,7 +15,7 @@ export const useEstadoApp = () => useContext(Contexto);
 /** Cierra la app en mantenimiento, salvo para la administración general, y muestra el aviso vigente. */
 export function Puerta({ children }: { children: ReactNode }) {
   const { sesion, lista } = useSesion(), { pathname } = useLocation(), id = sesion?.user.id;
-  const [estado, setEstado] = useState<EstadoApp>(), [cerrado, setCerrado] = useState("");
+  const [estado, setEstado] = useState<EstadoApp>(), [, setCerrados] = useState(0);
   const [general, setGeneral] = useState<{ id: string; si: boolean }>();
   const actualizar = useCallback(async () => {
     // Si no se puede consultar, vale lo último que se supo. El backend igual controla.
@@ -29,6 +30,8 @@ export function Puerta({ children }: { children: ReactNode }) {
     document.addEventListener("visibilitychange", siVisible);
     return () => { clearTimeout(tope); clearInterval(cada); document.removeEventListener("visibilitychange", siVisible); };
   }, [actualizar]);
+
+  useEffect(() => { if (lista && !id) olvidarVisita(); }, [lista, id]);
 
   const cerrada = Boolean(estado?.mantenimiento);
   useEffect(() => {
@@ -48,6 +51,6 @@ export function Puerta({ children }: { children: ReactNode }) {
   }
   const { aviso } = estado;
   return <Contexto value={{ ...estado, actualizar }}>{children}
-    {id && aviso && aviso.id !== cerrado && !vistoAntes(aviso.id) && pathname !== "/admin/mantenimiento"
-      && <Anuncio key={aviso.id} {...aviso} cerrar={() => setCerrado(aviso.id)} />}</Contexto>;
+    {id && aviso && pathname !== "/admin/mantenimiento" && tocaMostrar(id, aviso)
+      && <Anuncio key={id + aviso.id} titulo={aviso.titulo} texto={aviso.texto} cerrar={() => { anotarVisto(id, aviso.id); setCerrados((n) => n + 1); }} />}</Contexto>;
 }

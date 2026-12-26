@@ -2,7 +2,7 @@
 // usuario del token, así que llamar a esta función sin ser administrador no sirve.
 import { cancelarOrden, intentarAjuste } from "../_shared/procesar.ts";
 import { type ContextoUsuario, ErrorNegocio } from "../_shared/tipos.ts";
-import { enlaceInstagram, entero, fecha, importe, personales, rutaFoto, rutaImagen, uuid } from "../_shared/validar.ts";
+import { diaHora, enlaceInstagram, entero, fecha, importe, personales, rutaFoto, rutaImagen, uuid } from "../_shared/validar.ts";
 
 const objeto = (v: unknown) => {
   if (typeof v !== "object" || v === null || Array.isArray(v)) throw new ErrorNegocio("datos_invalidos", 400);
@@ -170,7 +170,7 @@ export async function administracion(ctx: ContextoUsuario, c: Record<string, unk
       await ctx.rpc("guardar_mantenimiento", { p_admin, p_activo: c.activo === true, p_titulo: texto(c.titulo), p_texto: texto(c.texto) });
       return { ok: true };
     case "aviso":
-      await ctx.rpc("guardar_aviso", { p_admin, p_activo: c.activo === true, p_titulo: texto(c.titulo), p_texto: texto(c.texto), p_desde: fecha(c.desde), p_hasta: fecha(c.hasta) });
+      await ctx.rpc("guardar_aviso", { p_admin, p_activo: c.activo === true, p_titulo: texto(c.titulo), p_texto: texto(c.texto), p_desde: diaHora(c.desde), p_hasta: diaHora(c.hasta), p_cada_horas: opcional(c.cada_horas ?? null, 0, 720) });
       return { ok: true };
     default:
       throw new ErrorNegocio("accion_invalida", 400);

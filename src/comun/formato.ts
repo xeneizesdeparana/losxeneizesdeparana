@@ -16,6 +16,14 @@ export const fechaCorta = (f: string) => corta.format(leer(f));
 const conDia = new Intl.DateTimeFormat("es-AR", { weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: ZONA });
 /** "lunes 12 de abril de 2027" */
 export const fechaConDia = (f: string) => conDia.format(leer(f)).replace(",", "");
+const local = new Intl.DateTimeFormat("en-CA", { year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23", timeZone: ZONA });
+/** Día y hora de Argentina: "2027-04-12T22:00" */
+export function diaHora(f: string | Date) {
+  const p = Object.fromEntries(local.formatToParts(new Date(f)).map((x) => [x.type, x.value]));
+  return `${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}`;
+}
+/** "12/04/2027 a las 22:00" */
+export const fechaHora = (f: string | Date) => { const [d, h] = diaHora(f).split("T"); return `${fechaCorta(d)} a las ${h}`; };
 /** Número de socio con cuatro cifras como mínimo. */
 export const numeroSocio = (n: number) => String(n).padStart(4, "0");
 export function hoy() {
