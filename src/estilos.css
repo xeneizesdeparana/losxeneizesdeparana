@@ -198,7 +198,9 @@
     .hoja { padding: 1.75rem 1.75rem 2rem; } .hoja-dato { margin: -1.75rem -1.75rem 0; padding-inline: 1.75rem; }
     /* Foto a la izquierda, de alto completo; al lado, nombre y número arriba y los botones en su base. */
     .portada-datos { grid-template: 1fr auto / auto minmax(0, 1fr) auto; align-items: start; gap: 1.25rem 2rem; padding-block: 2rem; }
-    .portada-foto { grid-area: 1 / 1 / 3 / 2; } .portada-numero { grid-area: 1 / 3; line-height: 1.2; }
+    /* La foto se estira hasta la base de los botones, aunque el nombre ocupe más renglones. */
+    .portada-foto { grid-area: 1 / 1 / 3 / 2; align-self: stretch; display: grid; } .portada-foto .foto { height: 100%; }
+    .portada-numero { grid-area: 1 / 3; line-height: 1.2; }
     .portada-nombre { grid-area: 1 / 2; container-type: inline-size; } .portada-nombre > span { display: block; font-size: clamp(1.6rem, 100cqw / (var(--largo) * .95), 5rem); }
     .portada-botones { grid-area: 2 / 2 / 3 / 4; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
     .carrusel { margin-inline: 0; } .carrusel > li { flex-basis: 62%; }

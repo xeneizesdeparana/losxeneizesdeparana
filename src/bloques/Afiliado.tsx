@@ -17,7 +17,7 @@ export function Portada() {
     {BANDERA.inicio && <Bandera escudo={0.86} className="h-60 sm:h-96" />}
     <div className="portada-datos">
       <p className="portada-nombre" style={{ "--largo": largo } as CSSProperties}><span>{a.nombre} {a.apellido}</span></p>
-      <div className="portada-foto"><FotoEditable a={a} className="w-28 sm:w-40 lg:w-52" guardar={async (foto) => { await cambiarFoto(foto); await recargar(); }} /></div>
+      <div className="portada-foto"><FotoEditable a={a} className="w-28 sm:w-44 lg:w-52" guardar={async (foto) => { await cambiarFoto(foto); await recargar(); }} /></div>
       <p className="portada-numero"><span className="block">Afiliado</span><span className="titulo block text-7xl tabular-nums lg:text-9xl">{numeroSocio(a.numero_afiliado)}</span>
         <Link to="/cuotas" className={`situacion ${debe ? "situacion-debe" : ""}`}>{debe ? "Cuotas impagas" : "Al día"}</Link></p>
       <div className="portada-botones">
