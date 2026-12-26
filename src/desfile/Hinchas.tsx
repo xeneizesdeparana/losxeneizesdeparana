@@ -5,7 +5,7 @@ import type { CSSProperties, Ref } from "react";
  * x = 0; miden unas 245 unidades y llegan a ALTO con lo que llevan. "posar" ubica cada parte.
  */
 export type Tipo = "paraguas" | "bombo" | "trompeta" | "bandera";
-export const ALTO = 305, CENTRO = -118;
+export const ALTO = 315, CENTRO = -118;
 /** Tamaño del dibujo y dónde queda, adentro, el punto entre los pies. */
 export const LIENZO = { ancho: 220, alto: 266, x: 80, y: 262 };
 const AZUL = "#2c62c9", AZUL_SOMBRA = "#1f4aa3", TINTA = "#1b1a2b";
@@ -43,7 +43,7 @@ export function Hincha({ tipo, colores: [tela, arriba, abajo], ref, style }: { t
           <path d="M26-102q7 5 4 8-3 2-6 0" fill={PIEL} stroke={PIEL_SOMBRA} strokeWidth="1.6" />
           <g data-p="ojos-abiertos" fill={TINTA}><ellipse cx="11" cy="-101" rx="3" ry="4.4" /><ellipse cx="22" cy="-101" rx="2.6" ry="4.2" /></g>
           <path data-p="ojos-cerrados" d="M7-99q4-6 8 0M19-99q3-6 7 0" fill="none" stroke={TINTA} strokeWidth="2.6" />
-          {tipo !== "trompeta" && <Boca />}
+          <Boca />
           <Gorro tipo={tipo} />
         </g>
         {tipo === "bombo" && <Bombo />}
@@ -89,7 +89,7 @@ function Gorro({ tipo }: { tipo: Tipo }) {
           <path d="M-19-114Q6-106 31-114 39-108 38-104 6-98-27-103-27-108-19-114Z" fill={AZUL} /><path d="M-27-103Q6-98 38-104" fill="none" stroke={AZUL_SOMBRA} strokeWidth="2.4" /></g>;
 }
 
-/** El bombo va colgado adelante, con el parche hacia nosotros y el platillo arriba. */
+/** El bombo va colgado adelante, con el parche hacia nosotros. El platillo de arriba lo golpea mientras suena la canción y después lo levanta. */
 function Bombo() {
   return <g data-p="bombo">
     <path d="M-4-41H12V41H-4Z" fill="none" /><ellipse cx="11" cy="-4" rx="40" ry="42" fill={AZUL_SOMBRA} /><ellipse cx="7" cy="-2.500" rx="41" ry="42" fill={AZUL} />
@@ -130,15 +130,19 @@ export interface Pose {
   ciclo: number;
   /** De 0 (parado) a 1 (caminando). */
   andar: number;
-  /** De 0 a 1: tira el cuerpo hacia atrás y levanta la trompeta. */
+  /** De 0 a 1: tira el cuerpo hacia atrás y levanta más los brazos. */
   festejo: number;
   /** De 0 a 1: rodillas flexionadas, para tomar impulso o caer. */
   agache: number;
+  /** De 0 (tocando) a 1 (terminó la canción): los de los instrumentos los levantan y alientan. */
+  alienta: number;
   /** De 0 a 1: en el aire, con las rodillas recogidas. */
   aire: number;
 }
 /** Golpes de la canción por segundo: van unos 102 por minuto. */
 export const GOLPES = 1.7;
+/** Pasos por segundo: un paseo tranquilo, más lento que la canción. */
+export const PASOS = 1.45;
 /** Lo que avanza en cada ciclo; con otro número los pies patinarían. */
 export const ZANCADA = 88;
 
@@ -165,7 +169,7 @@ function pie(fase: number) {
 }
 
 const ATRAS: Record<Tipo, number> = { paraguas: 5, bombo: 7, trompeta: 13, bandera: 6 };
-export function posar(tipo: Tipo, p: Partes, { t, ciclo, andar, festejo, agache, aire }: Pose) {
+export function posar(tipo: Tipo, p: Partes, { t, ciclo, andar, festejo, agache, aire, alienta }: Pose) {
   const compas = Math.sin(t * Math.PI * GOLPES);
   const canta = 0.55 + 0.45 * Math.sin(t * Math.PI * GOLPES * 2 + 1);
   const caderaY = -92 + andar * 3.2 * Math.cos(4 * Math.PI * (ciclo - 0.04)) + festejo * (2 + 3 * Math.abs(compas)) + agache * 26;
@@ -197,13 +201,16 @@ export function posar(tipo: Tipo, p: Partes, { t, ciclo, andar, festejo, agache,
     p[`puno-${lado}`]?.setAttribute("d", `M${n(mxm + ux * 7)} ${n(mym + uy * 7)}L${n(mxm + ux * 11.500)} ${n(mym + uy * 11.500)}`);
   };
   const mano = (cual: string, [x, y]: number[], giro = 0, s = 1) => p[cual].setAttribute("transform", `translate(${n(x)} ${n(y)}) rotate(${n(giro)}) scale(${s})`);
+  /** Sube y baja lo que lleva para alentar: de -1 (abajo) a 1 (arriba). */
+  const aliento = compas;
   const cerrados = festejo > 0.4 && (t * 0.5) % 1 < 0.7 || t % 3.1 < 0.13;
   p["ojos-abiertos"].style.opacity = cerrados ? "0" : "1"; p["ojos-cerrados"].style.opacity = cerrados ? "1" : "0";
-  p.boca?.setAttribute("transform", `translate(16 -87) scale(1 ${n(0.45 + 0.75 * canta)})`);
+  if (tipo === "trompeta") p.boca.style.opacity = String(suave(alienta)); // antes la tapa la trompeta
+  p.boca.setAttribute("transform", `translate(16 -87) scale(1 ${n(0.45 + 0.75 * canta)})`);
 
   if (tipo === "paraguas") {
-    // Sube y baja con la canción y gira: cada gajo se corre alrededor del palo.
-    const px = 33, sube = -7 * Math.abs(compas) * (0.5 + 0.5 * festejo), cerca = [px, -60 + sube], ladeo = 5 * Math.sin(t * Math.PI * GOLPES) * (0.4 + 0.6 * festejo);
+    // El brazo lo sube y lo baja, sin apuro, mientras gira: cada gajo se corre alrededor del palo.
+    const px = 33, sube = 1 - 15 * aliento, cerca = [px, -60 + sube], ladeo = 5 * Math.sin(t * Math.PI * GOLPES) * (0.4 + 0.6 * festejo);
     const [wx, wy] = alMundo(px, -60 + sube);
     p.paraguas.setAttribute("transform", `translate(${n(wx)} ${n(wy)}) rotate(${n(ladeo)}) translate(0 -96)`);
     const giro = t * 1.5 + festejo * 0.2;
@@ -222,28 +229,33 @@ export function posar(tipo: Tipo, p: Partes, { t, ciclo, andar, festejo, agache,
   }
 
   if (tipo === "bombo") {
-    // Un golpe al parche y otro al platillo, alternados.
-    const fase = (t * GOLPES) % 1, golpe = Math.exp(-fase * 5), alza = Math.sin(Math.PI * Math.min(1, fase * 1.02)) ** 0.8, fuerza = 0.65 + 0.35 * festejo;
-    const bx = 47, by = -5, plato = (t * GOLPES + 0.5) % 1, abre = Math.sin(Math.PI * plato) ** 0.8;
-    p.bombo.setAttribute("transform", `translate(${n(bx + golpe)} ${n(by)}) rotate(${n(-inclina * 0.7)})`);
+    // Mientras suena, un golpe al parche y otro al platillo, alternados. Después levanta el platillo y lo sube y lo baja.
+    const fase = (t * GOLPES) % 1, plato = (t * GOLPES + 0.5) % 1, toca = 1 - alienta, golpe = Math.exp(-fase * 5) * toca, abre = Math.sin(Math.PI * plato) ** 0.8;
+    const bx = 47, by = -5, gb = -inclina * 0.7, rb = (-gb * Math.PI) / 180;
+    p.bombo.setAttribute("transform", `translate(${n(bx + golpe)} ${by}) rotate(${n(gb)})`);
     p.parche.style.opacity = String(golpe * 0.8);
-    const cy = -58 - abre * 23 * fuerza;
-    p.platillo.setAttribute("transform", `translate(${n(abre * 9)} ${n(cy)}) rotate(${n(abre * 12)})`);
-    const cerca = [mezcla(8, -8, alza * fuerza), mezcla(-22, -92, alza * fuerza)], lejos = [bx + 4 + abre * 9, by + cy - 6];
-    brazo("cerca", -13, -60, cerca, 31, -1); brazo("lejos", 18, -60, lejos, 30); mano("mano-cerca", cerca, -30); mano("puno-lejos-solo", lejos);
-    p.maza.setAttribute("transform", `translate(${n(cerca[0])} ${n(cerca[1])}) rotate(${n(mezcla(10, -62, alza * fuerza))})`);
-    mano("soplido", [bx + 38, by - 56], -30, 0.8); p.soplido.style.opacity = String(aire > 0.1 ? 0 : Math.max(0, 1 - plato * 4));
+    const lejos = [mezcla(51 + abre * 9, mezcla(53, 50, festejo) - 2 * aliento, alienta), mezcla(-69 - abre * 23 * (0.65 + 0.35 * festejo), -107 - (14 + 2 * festejo) * aliento, alienta)];
+    // El platillo está dibujado dentro del bombo, que va inclinado: al levantarlo hay que descontarlo.
+    const dx = lejos[0] - bx, dy = lejos[1] - 5 - by;
+    p.platillo.setAttribute("transform", `translate(${n(mezcla(abre * 9, dx * Math.cos(rb) - dy * Math.sin(rb), alienta))} ${n(mezcla(-58 - abre * 23 * (0.65 + 0.35 * festejo), dx * Math.sin(rb) + dy * Math.cos(rb), alienta))}) rotate(${n(mezcla(abre * 12, -12 - 12 * aliento - gb, alienta))})`);
+    // La maza sube despacio y cae rápido. El brazo se mueve por los ángulos del hombro y del codo, que siempre dobla hacia adelante.
+    const pega = (fase < 0.62 ? suave(fase / 0.62) : 1 - ((fase - 0.62) / 0.38) ** 2) * (0.8 + 0.2 * festejo), alza = mezcla(pega, 0.72 - 0.28 * aliento, alienta);
+    const hombro = (mezcla(93, 112, alza) * Math.PI) / 180, codo = (mezcla(16, -30, alza) * Math.PI) / 180;
+    const cerca = [-13 + 31 * (Math.cos(hombro) + Math.cos(codo)), -60 + 31 * (Math.sin(hombro) + Math.sin(codo))];
+    brazo("cerca", -13, -60, cerca, 31); brazo("lejos", 18, -60, lejos, mezcla(30, 37, alienta)); mano("mano-cerca", cerca, mezcla(-10, -45, alza)); mano("puno-lejos-solo", lejos);
+    p.maza.setAttribute("transform", `translate(${n(cerca[0])} ${n(cerca[1])}) rotate(${n(mezcla(12, -44, alza))})`);
+    mano("soplido", [bx + 38, by - 56], -30, 0.8); p.soplido.style.opacity = String(aire > 0.1 ? 0 : Math.max(0, 1 - plato * 4) * toca);
     return;
   }
 
   if (tipo === "bandera") {
     // El mástil va de lado a lado y la tela llega un poco después, ondulando.
-    const vaiven = Math.sin(t * Math.PI * GOLPES * 0.5), palo = mezcla(-6 + 7 * vaiven, 4 + 20 * vaiven, festejo), px = 37, py = -48 - 5 * Math.abs(compas);
+    const ida = t * Math.PI * 0.95, vaiven = Math.sin(ida), palo = mezcla(1 + 21 * vaiven, 4 + 29 * vaiven, festejo), px = 37 + 6 * vaiven, py = -48 - 5 * Math.abs(compas);
     const [wx, wy] = alMundo(px, py), rp = (palo * Math.PI) / 180;
     p.bandera.setAttribute("transform", `translate(${n(wx)} ${n(wy)}) rotate(${n(palo)})`);
-    const arrastre = Math.cos(t * Math.PI * GOLPES * 0.5) * mezcla(4, 16, festejo);
+    const arrastre = Math.cos(ida) * mezcla(17, 24, festejo);
     const punto = (u: number, v: number) => {
-      const onda = Math.sin(t * 7.5 - u * 6.2 + v * 0.7) * 11 * u ** 0.7;
+      const onda = Math.sin(t * 7.5 - u * 6.2 + v * 0.7) * 14 * u ** 0.7;
       return [-u * LARGO * (0.94 + 0.05 * Math.sin(t * 5 + v)), -154 + v * ANCHO * (1 - 0.06 * u) + onda + arrastre * u * u + 10 * u * u - palo * u * 0.5];
     };
     const linea = (v: number, u0 = 0, u1 = 1, m = PANOS) => Array.from({ length: m + 1 }, (_, i) => punto(mezcla(u0, u1, i / m), v).map(n).join(" "));
@@ -261,17 +273,20 @@ export function posar(tipo: Tipo, p: Partes, { t, ciclo, andar, festejo, agache,
     return;
   }
 
-  // La trompeta sale siempre de la boca y las manos la siguen.
+  // Mientras suena, la trompeta sale de la boca. Después la levanta y la sube y la baja, cantando.
   const rc = (cabeza * Math.PI) / 180, bx = 29 - 5, by = -86 + 78;
-  const mx = 5 + bx * Math.cos(rc) - by * Math.sin(rc), my = -78 + bx * Math.sin(rc) + by * Math.cos(rc);
-  const punta = -10 - 12 * festejo + 5 * andar * Math.sin(4 * Math.PI * ciclo) + festejo * 7 * compas, rt = (punta * Math.PI) / 180;
+  const soplando = -10 - 12 * festejo + 5 * andar * Math.sin(4 * Math.PI * ciclo) + festejo * 7 * compas, arriba = -58 - 12 * aliento, ra = (arriba * Math.PI) / 180;
+  const punta = mezcla(soplando, arriba, alienta), rt = (punta * Math.PI) / 180;
+  const mx = mezcla(5 + bx * Math.cos(rc) - by * Math.sin(rc), 57 - 3 * aliento - 20 * Math.cos(ra) + 8 * Math.sin(ra), alienta);
+  const my = mezcla(-78 + bx * Math.sin(rc) + by * Math.cos(rc), -98 - (19 + 2 * festejo) * aliento - 20 * Math.sin(ra) - 8 * Math.cos(ra), alienta);
   p.trompeta.setAttribute("transform", `translate(${n(mx)} ${n(my)}) rotate(${n(punta)})`);
   const sobre = (x: number, y: number) => [mx + x * Math.cos(rt) - y * Math.sin(rt), my + x * Math.sin(rt) + y * Math.cos(rt)];
-  const cerca = sobre(27, 8), lejos = sobre(52, 9);
-  brazo("cerca", -13, -60, cerca, 38); brazo("lejos", 18, -60, lejos, 32); mano("mano-cerca", cerca, punta); mano("dedos-lejos", lejos, punta, 0.7);
+  // Una mano la suelta y acompaña con el puño; la otra se corre para sostenerla sola.
+  const agarre = sobre(27, 8), cerca = [mezcla(agarre[0], 27 + 3 * aliento, alienta), mezcla(agarre[1], -40 + 9 * aliento, alienta)], lejos = sobre(mezcla(52, 20, alienta), 8.5);
+  brazo("cerca", -13, -60, cerca, mezcla(38, 32, alienta)); brazo("lejos", 18, -60, lejos, mezcla(32, 37, alienta)); mano("mano-cerca", cerca, mezcla(punta, -20, alienta)); mano("dedos-lejos", lejos, punta, 0.75);
 
   // Sopla en frases cortas, con una pausa para tomar aire.
-  const sopla = aire > 0.1 ? 0 : (t % 2.4) < 1.9 ? 1 : 0, golpe = 0.5 + 0.5 * Math.sin(t * Math.PI * 2 * 3.4);
+  const sopla = aire > 0.1 || (t % 2.4) >= 1.9 ? 0 : 1 - alienta, golpe = 0.5 + 0.5 * Math.sin(t * Math.PI * 2 * 3.4);
   p.cachete.setAttribute("r", n(5 + sopla * (1.5 + 1.8 * golpe)));
   const [sx, sy] = sobre(104, 0);
   p.soplido.setAttribute("transform", `translate(${n(sx)} ${n(sy)}) rotate(${n(punta)}) scale(${n(0.7 + 0.5 * golpe)})`);
@@ -280,6 +295,6 @@ export function posar(tipo: Tipo, p: Partes, { t, ciclo, andar, festejo, agache,
     const v = ((t * 0.75 + i / 3) % 1), rb = (inclina * Math.PI) / 180;
     const ox = sx * Math.cos(rb) - sy * Math.sin(rb), oy = caderaY + sx * Math.sin(rb) + sy * Math.cos(rb);
     p[`nota-${i}`].setAttribute("transform", `translate(${n(ox - v * 40 + 8 * Math.sin(v * 7 + i))} ${n(oy - 12 - v * 46)}) rotate(${n(14 * Math.sin(v * 6 + i))}) scale(${n(0.5 + 0.6 * Math.min(1, v * 3))})`);
-    p[`nota-${i}`].style.opacity = String(aire > 0.1 ? 0 : Math.min(1, v * 6) * (1 - v) * 1.4);
+    p[`nota-${i}`].style.opacity = String(aire > 0.1 ? 0 : Math.min(1, v * 6) * (1 - v) * 1.4 * (1 - alienta));
   }
 }

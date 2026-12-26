@@ -1,32 +1,22 @@
 import { type RefObject, useEffect, useRef, useState } from "react";
 import { Camiseta, ponerModo, proximosModos } from "../componentes/Modo.tsx";
-import { ALTO, CENTRO, GOLPES, Hincha, LIENZO, type Partes, type Tipo, ZANCADA, partes, posar } from "./Hinchas.tsx";
+import { ALTO, CENTRO, GOLPES, Hincha, LIENZO, PASOS, type Partes, type Tipo, ZANCADA, partes, posar } from "./Hinchas.tsx";
 
 const CANCION = `${import.meta.env.BASE_URL}desfile.mp3`;
 /** De adelante hacia atrás: en este orden entran y en este orden se tiran. */
 const FILA: Tipo[] = ["paraguas", "bombo", "trompeta", "bandera"];
 
-/* La coreografía, en segundos de la canción (dura 18,8). */
-const ENTRADA = 0.75, SALTO = 14, ENTRE_SALTOS = 1.15, AGACHE = 0.28, VUELO = 1.05, PASITO = 0.9;
-/** Cuándo avanza la fila; en el medio se frena a festejar. */
-const TRAMOS = [[1, 6.6], [8.3, 12.9]];
-const saltoDe = (i: number) => SALTO + i * ENTRE_SALTOS;
+/* La coreografía, en segundos de la canción (dura 18,8). Nadie corre: el paso es siempre el mismo y
+   lo que sobra se festeja. El primero se tira antes de que termine y el segundo, un segundo después. */
+const DURA = 18.8, DESDE = 0.25, ENTRADA = 0.75, AGACHE = 0.28, VUELO = 1.05, ARRANQUE = 0.45, REMATE = 0.4;
+/** Antes de ese momento, ese hincha no se tira. */
+const SALTOS = [DURA - AGACHE - VUELO, DURA + 1, 0, 0];
 
 const recorte = (p: number) => Math.min(1, Math.max(0, p));
 const suave = (p: number) => { const q = recorte(p); return q * q * (3 - 2 * q); };
 const mezcla = (a: number, b: number, p: number) => a + (b - a) * p;
 
-/** Qué parte del recorrido lleva hecha la fila: arranca y frena de a poco en cada tramo. */
-const RAMPA = 0.45, CAMINO = TRAMOS.reduce((s, [a, b]) => s + b - a - RAMPA, 0);
-const avance = (t: number) => TRAMOS.reduce((s, [a, b]) => {
-  const u = Math.min(b - a, Math.max(0, t - a)), d = b - a;
-  const sube = Math.min(u, RAMPA), baja = Math.max(0, u - (d - RAMPA));
-  return s + sube ** 2 / (2 * RAMPA) + Math.max(0, Math.min(u, d - RAMPA) - RAMPA) + baja - baja ** 2 / (2 * RAMPA);
-}, 0) / CAMINO;
-/** Cuando uno se tira, los de atrás se corren un lugar. */
-const corridas = (t: number) => FILA.slice(1).reduce((s, _, i) => s + suave((t - saltoDe(i) - AGACHE) / PASITO), 0);
-
-interface Actor { svg: SVGSVGElement; prenda: HTMLElement; luz: HTMLElement; partes: Partes; entro: number; x: number; ciclo: number; llego: boolean }
+interface Actor { svg: SVGSVGElement; prenda: HTMLElement; luz: HTMLElement; partes: Partes; entro: number; x: number; ciclo: number; salto: number; llego: boolean }
 
 /**
  * Cuatro hinchas suben al borde del recuadro, caminan festejando y se tiran de a uno hacia el botón
@@ -44,8 +34,10 @@ export function Desfile() {
     const caja = escena.current!, recuadro = caja.parentElement!, boton = recuadro.querySelector<HTMLElement>("[data-camiseta]")!;
     const actores: Actor[] = [...caja.children].map((c) => {
       const svg = c.querySelector<SVGSVGElement>("[data-hincha]")!;
-      return { svg, prenda: c.querySelector<HTMLElement>(".desfile-camiseta")!, luz: c.querySelector<HTMLElement>(".desfile-luz")!, partes: partes(svg), entro: -1, x: 0, ciclo: 0, llego: false };
+      return { svg, prenda: c.querySelector<HTMLElement>(".desfile-camiseta")!, luz: c.querySelector<HTMLElement>(".desfile-luz")!, partes: partes(svg), entro: -1, x: 0, ciclo: 0, salto: Infinity, llego: false };
     });
+    // Lo que lleva caminado el primero, la marcha de la fila (0 a 1) y dónde frenan todos a festejar.
+    let hecho = 0, marcha = 0, tranco = 1, frenos: { en: number; dura: number }[] | undefined;
     let cambia = true, cuadro = 0, antes = 0;
     const elegir = () => { cambia = false; eligio.current = true; };
     boton.addEventListener("click", elegir);
@@ -56,38 +48,52 @@ export function Desfile() {
       // Si la pestaña queda atrás, el desfile espera en vez de saltar. Si hay canción, la sigue.
       const a = audio.current, real = Math.min(0.05, antes ? (ahora - antes) / 1000 : 0); antes = ahora;
       const desfase = a && !a.paused && a.currentTime > 0 ? a.currentTime - reloj.current : 0;
-      const dt = Math.max(0, real + Math.max(-real, Math.min(0.02, desfase * 0.08))), t = reloj.current += dt;
+      // Si la volvieron a poner desde el principio, va por su cuenta.
+      const sigue = Math.abs(desfase) < 1 ? desfase : 0;
+      const dt = Math.max(0, real + Math.max(-real, Math.min(0.02, sigue * 0.08))), t = reloj.current += dt;
 
       const marco = recuadro.getBoundingClientRect(), b = boton.getBoundingClientRect();
       const k = Math.min(0.48, Math.max(0.3, (marco.top + scrollY - 6) / ALTO));
       const ix = b.left + b.width / 2 - marco.left, iy = b.top + b.height / 2 - marco.top;
-      const inicio = 34 * k + 14, borde = ix - 62 * k - 22, largo = borde - inicio, separa = Math.min(175 * k, largo / 3.25);
-      const lugar = (i: number, s: number) => inicio + largo * avance(s) + separa * (corridas(s) - i);
+      const inicio = 34 * k + 14, borde = ix - 62 * k - 22, largo = borde - inicio, separa = Math.min(172 * k, largo / 3.2), vel = (ZANCADA * k * PASOS) / 2;
+      if (t >= DESDE + ENTRADA) {
+        if (!frenos) {
+          const resta = SALTOS[0] - t - REMATE, libre = (resta - largo / vel) / 2 - ARRANQUE;
+          // En pantallas anchas alarga apenas el paso, sin apurar las piernas, para llegar con el final de la canción.
+          tranco = Math.min(1.13, Math.max(1, largo / vel / (resta - ARRANQUE)));
+          frenos = libre > 0.6 ? [0.42, 0.8].map((p) => ({ en: largo * p, dura: Math.min(3.2, libre) })) : [];
+        }
+        const freno = frenos.find((f) => f.dura > 0 && hecho >= f.en);
+        if (freno) freno.dura -= dt;
+        marcha = recorte(marcha + (freno ? -dt : dt) / ARRANQUE);
+        hecho += vel * tranco * suave(marcha) * dt;
+      }
 
       actores.forEach((h, i) => {
         if (h.llego) return;
-        const { svg, prenda, luz } = h, salto = saltoDe(i);
-        if (h.entro < 0) { if (t < 0.25 || lugar(i, t + ENTRADA) < inicio) return; h.entro = t; h.ciclo = i * 0.27; }
+        const { svg, prenda, luz } = h, camino = hecho - separa * i;
+        if (h.entro < 0) { if (t < DESDE || (i > 0 && camino + vel * tranco * ENTRADA < 0)) return; h.entro = t; h.ciclo = i * 0.27; }
         // Cada uno con su tiempo, para que no se muevan como soldados.
-        const pose = { t: t + i * 0.13, ciclo: h.ciclo, andar: 0, festejo: 0, agache: 0, aire: 0 };
-        const q = recorte((t - h.entro) / ENTRADA), cae = lugar(i, h.entro + ENTRADA);
+        const pose = { t: t + i * 0.13, ciclo: h.ciclo, andar: 0, festejo: 0, agache: 0, aire: 0, alienta: suave((t - DURA + 0.2) / 0.7) };
+        const q = recorte((t - h.entro) / ENTRADA);
         if (q < 1) {
           // Trepa desde atrás del recuadro y cae parado sobre el borde.
-          h.x = mezcla(cae - 18 * k, cae, q);
+          h.x = mezcla(inicio - 18 * k, inicio, q);
           svg.style.zIndex = q < 0.62 ? "-1" : "2";
           pose.aire = 1 - suave((q - 0.55) / 0.45); pose.agache = suave((q - 0.8) / 0.2);
           posicionar(svg, h.x, mezcla(ALTO * k * 1.05, 0, q) - Math.sin(Math.PI * q) * 90 * k, k);
-        } else if (t < salto + AGACHE) {
-          const x = Math.max(h.x, lugar(i, Math.min(t, salto))), ritmo = dt ? (x - h.x) / dt / (ZANCADA * k * GOLPES / 2) : 0;
-          h.x = x; pose.andar = dt ? Math.min(1.15, ritmo) : 0;
-          // Si hay que ir más rápido que el paso más largo, apura las piernas.
-          h.ciclo += (GOLPES / 2) * dt * Math.max(pose.andar > 0.02 ? 1 : 0, ritmo / 1.15); pose.ciclo = h.ciclo;
+        } else if (t < h.salto + AGACHE) {
+          const x = Math.max(h.x, Math.min(borde, inicio + camino)), ritmo = dt ? (x - h.x) / dt / (ZANCADA * k * PASOS / 2) : 0;
+          h.x = x; pose.andar = Math.min(1.13, ritmo);
+          if (x >= borde && h.salto === Infinity) h.salto = Math.max(t + REMATE, SALTOS[i]);
+          if (pose.andar > 0.02) h.ciclo += (PASOS / 2) * dt;
+          pose.ciclo = h.ciclo;
           pose.festejo = 1 - suave(pose.andar / 0.5);
-          pose.agache = Math.max(1 - suave((t - h.entro - ENTRADA) / 0.25), suave((t - salto) / AGACHE));
+          pose.agache = Math.max(1 - suave((t - h.entro - ENTRADA) / 0.25), suave((t - h.salto) / AGACHE));
           const brinco = Math.abs(Math.sin(pose.t * Math.PI * GOLPES)) * 11 * k * pose.festejo * (1 - pose.agache);
           posicionar(svg, x, -brinco, k);
         } else {
-          const v = recorte((t - salto - AGACHE) / VUELO), cx = mezcla(h.x, ix, suave(v) * 0.35 + v * 0.65);
+          const v = recorte((t - h.salto - AGACHE) / VUELO), cx = mezcla(h.x, ix, suave(v) * 0.35 + v * 0.65);
           const cy = mezcla(CENTRO * k, iy, v * v * 0.55 + v * 0.45) - Math.sin(Math.PI * v) * 85 * k, cambio = suave((v - 0.36) / 0.16), brillo = recorte((v - 0.34) / 0.3);
           pose.aire = suave(v / 0.18); pose.agache = 1 - pose.aire;
           posicionar(svg, cx, cy - CENTRO * k, k, 360 * suave(v / 0.62), mezcla(1, 0.6, suave((v - 0.12) / 0.4)), 1 - cambio);
@@ -142,7 +148,8 @@ function useCancion(activa: boolean, reloj: RefObject<number>) {
   const sonar = () => {
     const a = audio.current;
     if (!a) return;
-    if (Math.abs(a.currentTime - reloj.current) > 0.15) a.currentTime = reloj.current;
+    // Terminada su parte, si la piden de nuevo suena desde el principio.
+    if (reloj.current < DURA && Math.abs(a.currentTime - reloj.current) > 0.15) a.currentTime = reloj.current;
     return a.play();
   };
   useEffect(() => {
@@ -154,7 +161,7 @@ function useCancion(activa: boolean, reloj: RefObject<number>) {
     try { quiere = localStorage.getItem("cancion") !== "no"; } catch { /* se prueba igual */ }
     const eventos = ["pointerup", "keydown"] as const;
     const soltar = () => eventos.forEach((e) => removeEventListener(e, primerToque));
-    const primerToque = (e: Event) => { soltar(); if (!(e.target as Element | null)?.closest?.("[data-parlante]")) sonar()?.catch(() => {}); };
+    const primerToque = (e: Event) => { soltar(); if (!(e.target as Element | null)?.closest?.("[data-parlante]") && reloj.current < DURA) sonar()?.catch(() => {}); };
     if (quiere) a.play().catch(() => { if (audio.current === a) eventos.forEach((e) => addEventListener(e, primerToque)); });
     const mirar = () => { if (document.hidden) { seguir = !a.paused; a.pause(); } else if (seguir) sonar()?.catch(() => {}); };
     document.addEventListener("visibilitychange", mirar);
