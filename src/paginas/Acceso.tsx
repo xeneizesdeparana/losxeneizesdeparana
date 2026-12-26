@@ -4,12 +4,13 @@ import { config, urlApp } from "../comun/config.ts";
 import { Aviso, Boton, Campo, CampoClave } from "../componentes/Basicos.tsx";
 import { CAMPOS_CONTACTO, CAMPOS_IDENTIDAD, CamposPersonales, leerCampos } from "../componentes/Personales.tsx";
 import { BotonModo } from "../componentes/Modo.tsx";
+import { Desfile } from "../desfile/Desfile.tsx";
 import { supabase } from "../servicios/supabase.ts";
 import { useSesion } from "../sesion/Sesion.tsx";
 
 /** Recuadro centrado sobre la cancha. Al cambiar de tema cambian los colores, nunca las medidas. */
-function Hoja({ titulo, children }: { titulo: string; children: ReactNode }) {
-  return <div className="acceso"><main className="acceso-recuadro">
+function Hoja({ titulo, desfile, children }: { titulo: string; desfile?: boolean; children: ReactNode }) {
+  return <div className="acceso" data-desfile={desfile || undefined}>{desfile && <div className="acceso-aire" />}<div className="acceso-escena">{desfile && <Desfile />}<main className="acceso-recuadro">
     <header className="acceso-franja" data-invertido>
       <img src={`${import.meta.env.BASE_URL}escudo.png`} alt="" width="560" height="454" className="w-16 sm:w-20" />
       <div className="min-w-0 grow"><p className="titulo text-lg sm:text-xl">{config.pena}</p>
@@ -17,7 +18,7 @@ function Hoja({ titulo, children }: { titulo: string; children: ReactNode }) {
       <BotonModo />
     </header>
     <div className="acceso-cuerpo">{children}</div>
-  </main></div>;
+  </main></div>{desfile && <div className="acceso-aire" />}</div>;
 }
 
 export function Ingresar() {
@@ -35,7 +36,7 @@ export function Ingresar() {
       setOcupado(false);
     }
   }
-  return <Hoja titulo="Entrá a tu peña">
+  return <Hoja titulo="Entrá a tu peña" desfile>
     <form onSubmit={enviar} className="grid gap-5">
       <Campo etiqueta="Correo" name="email" type="email" autoComplete="username" required />
       <CampoClave etiqueta="Contraseña" name="clave" autoComplete="current-password" required />
