@@ -241,7 +241,7 @@
 
   /* --------------------------------------------------------------- Redes */
   /* Azul con detalles en oro, como el volante de la peña. En el tema blanco y amarillo, azul sobre blanco. */
-  .redes { --acento: #f9be3d; --base: #16284f; background: var(--base); color: #fff; padding: 2.5rem 1.25rem; }
+  .redes { --acento: #f9be3d; --base: #22396b; background: var(--base); box-shadow: inset 0 1px rgb(255 255 255 / .2); color: #fff; padding: 2.5rem 1.25rem; }
   .redes[data-menu] { padding-bottom: calc(6.5rem + env(safe-area-inset-bottom)); }
   .redes > * { max-width: 64rem; margin-inline: auto; }
   .redes h2 { text-align: center; font-size: clamp(2.1rem, 9.5vw, 3.75rem); color: var(--acento); overflow-wrap: anywhere; }
