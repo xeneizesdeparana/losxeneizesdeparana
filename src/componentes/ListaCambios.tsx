@@ -11,7 +11,7 @@ const CAMPO: Record<string, string> = {
   dia_vencimiento: "Día de vencimiento", fecha_alta: "Fecha de alta", estado: "Estado", descripcion: "Descripción", importe_mensual: "Importe mensual",
   beneficios: "Beneficios", activa: "Disponible para elegir", dias_primera_cuota: "Días para la primera cuota", alta_cobra_hasta_dia: "Cobra el mes de alta hasta el día",
   cambio_permitido: "Los afiliados cambian de categoría", cambio_desde: "Cambios desde el día", cambio_hasta: "Cambios hasta el día", cambio_rige: "El cambio rige",
-  importe: "Importe", foto: "Foto", cuenta_mp: "Cuenta", cobro_activo: "Cobro activado", ganadores: "Ganadores", activo: "Activado", dia: "Día", hora: "Hora", publicar: "Se publica solo", titulo: "Título", texto: "Texto", instagram: "Enlace", publicada: "Publicada", donar: "Botón Donar", noticias_boton: "Texto del botón", noticias_enlace: "Instagram de la peña", permisos: "Permisos", fecha_vencimiento: "Vencimiento", anulada: "Anulada", medio: "Medio", fecha: "Fecha",
+  importe: "Importe", foto: "Foto", cuenta_mp: "Cuenta", cobro_activo: "Cobro activado", ganadores: "Ganadores", activo: "Activado", dia: "Día", hora: "Hora", publicar: "Se publica solo", titulo: "Título", texto: "Texto", instagram: "Enlace", publicada: "Publicada", donar: "Botón Donar", noticias_boton: "Texto del botón", noticias_enlace: "Instagram de la peña", permisos: "Permisos", fecha_vencimiento: "Vencimiento", anulada: "Anulada", medio: "Medio", fecha_desde: "Se ve desde", fecha_hasta: "Se ve hasta", fecha: "Fecha",
 };
 const VACIO: Record<string, string> = { foto: "sin foto", categoria_proxima_id: "ninguna", dia_vencimiento: "el general", alta_cobra_hasta_dia: "siempre" };
 const mes = (s: string) => { const [m, a] = s.split("/").map(Number); return periodo(m, a); };
@@ -50,6 +50,8 @@ function titulo(c: Cambio) {
     case "beneficio": return `Beneficios: ${c.sujeto}`;
     case "beneficio_baja": return `Beneficios eliminados: ${c.sujeto}`;
     case "carrusel": return "Fotos de Inicio";
+    case "mantenimiento": return "Pantalla de mantenimiento";
+    case "aviso": return "Aviso en pantalla";
     case "administrador_baja": return `Dejó de administrar: ${c.sujeto}`;
     default: return "Cambio";
   }

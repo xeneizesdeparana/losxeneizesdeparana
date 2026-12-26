@@ -81,6 +81,7 @@ export function servirUsuario(manejador: (ctx: ContextoUsuario, cuerpo: Record<s
       const token = (req.headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "");
       const { data, error } = await supabase.auth.getUser(token);
       if (error || !data.user) return responder(401, { error: "sesion_vencida" });
+      await rpc("exigir_app_abierta", { p_user: data.user.id });
       const cuerpo = await req.json().catch(() => ({}));
       return responder(200, await manejador({ ...contexto(), usuarioId: data.user.id }, cuerpo ?? {}));
     } catch (e) {

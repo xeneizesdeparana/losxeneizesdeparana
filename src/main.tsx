@@ -16,6 +16,7 @@ import { Cambios } from "./paginas/admin/Cambios.tsx";
 import { Categorias } from "./paginas/admin/Categorias.tsx";
 import { DetalleAfiliado } from "./paginas/admin/DetalleAfiliado.tsx";
 import { PanelMercadoPago } from "./paginas/admin/MercadoPago.tsx";
+import { PanelMantenimiento } from "./paginas/admin/Mantenimiento.tsx";
 import { PanelPermisos } from "./paginas/admin/Permisos.tsx";
 import { PanelReglas } from "./paginas/admin/PanelReglas.tsx";
 import { PanelDonaciones } from "./paginas/admin/Donaciones.tsx";
@@ -24,6 +25,7 @@ import { PanelSorteos } from "./paginas/admin/Sorteos.tsx";
 import { SeguimientoCuotas } from "./paginas/admin/SeguimientoCuotas.tsx";
 import { Solicitudes } from "./paginas/admin/Solicitudes.tsx";
 import { ResultadoDebito, ResultadoDonacion, ResultadoPago } from "./paginas/Resultado.tsx";
+import { Puerta } from "./mantenimiento/Puerta.tsx";
 import { ProveedorSesion, SoloConSesion } from "./sesion/Sesion.tsx";
 
 // GitHub Pages solo sirve la raíz, así que Mercado Pago y los correos vuelven a
@@ -41,7 +43,7 @@ const rutas = (para: "afiliados" | "miembros") => SECCIONES.filter((s) => s.para
 createRoot(document.getElementById("raiz")!).render(<StrictMode>
   {!configurada ? <main className="mx-auto max-w-md p-8"><h1 className="titulo text-3xl">Falta la configuración</h1>
     <p className="mt-3">Definí VITE_SUPABASE_URL y VITE_SUPABASE_CLAVE_PUBLICA. Los pasos están en docs/PUESTA_EN_MARCHA.md.</p></main>
-    : <ProveedorSesion><HashRouter><Routes>
+    : <ProveedorSesion><HashRouter><Puerta><Routes>
       <Route path="/ingresar" element={<Ingresar />} />
       <Route path="/registro" element={<Registro />} />
       <Route path="/recuperar" element={<Recuperar />} />
@@ -69,9 +71,10 @@ createRoot(document.getElementById("raiz")!).render(<StrictMode>
           <Route path="reglas" element={<Con permiso={["reglas"]}><PanelReglas /></Con>} />
           <Route path="cambios" element={<Con permiso={["cambios"]}><Cambios /></Con>} />
           <Route path="permisos" element={<Con><PanelPermisos /></Con>} />
+          <Route path="mantenimiento" element={<Con><PanelMantenimiento /></Con>} />
           <Route path="afiliados/:id" element={<DetalleAfiliado />} />
         </Route>
       </Route></Route></Route>
       <Route path="*" element={<Navigate to="/" replace />} />
-    </Routes></HashRouter></ProveedorSesion>}
+    </Routes></Puerta></HashRouter></ProveedorSesion>}
 </StrictMode>);

@@ -219,6 +219,25 @@
   @media (prefers-reduced-motion: no-preference) { .franja { animation: franja 1.1s linear infinite; } }
   @keyframes franja { to { background-position-x: 9rem; } }
 
+  /* ------------------------------------------ Mantenimiento y aviso */
+  .marcado { display: block; width: 100%; height: auto; color: var(--acento); }
+  .marcado-pasto { fill: var(--tinte); }
+  .cinta { display: block; padding: .7rem 1.25rem; text-align: center; font-weight: 600; background: var(--destaque); color: var(--sobre-destaque); }
+  .anuncio { margin: auto; width: min(32rem, calc(100vw - 2rem)); max-height: calc(100dvh - 2rem); overflow: auto; background: var(--fondo); color: var(--texto); box-shadow: 0 1.5rem 4rem rgb(6 12 30 / .5); }
+  .anuncio::backdrop { background: rgb(12 22 46 / .78); }
+  .anuncio-franja { position: relative; overflow: hidden; padding: 1.6rem 1.5rem 1.5rem; background: var(--fondo); color: var(--texto); }
+  .anuncio-franja img { position: absolute; right: -1.5rem; top: 50%; width: 9rem; translate: 0 -50%; opacity: .16; }
+  .anuncio-cuerpo { display: grid; gap: 1.4rem; padding: 1.5rem; }
+  @media (prefers-reduced-motion: no-preference) {
+    .anuncio[open] { animation: anuncio .5s cubic-bezier(.2, .9, .25, 1); }
+    .anuncio[open] .anuncio-franja > .titulo { animation: anuncio-titulo .55s .18s cubic-bezier(.2, .9, .25, 1) both; }
+    .anuncio[open] .anuncio-franja img { animation: anuncio-escudo .9s .1s cubic-bezier(.2, .9, .25, 1) both; }
+  }
+  /* Se despliega desde el medio, como una bandera que se abre en la tribuna. */
+  @keyframes anuncio { from { clip-path: inset(48% 0); } to { clip-path: inset(0); } }
+  @keyframes anuncio-titulo { from { translate: -2.5rem 0; opacity: 0; } }
+  @keyframes anuncio-escudo { from { rotate: 35deg; translate: 7rem -50%; } }
+
   /* ------------------------------------------- Detalles sobre blanco */
   /* Solo colores: si un tema cambia un grosor o una medida, la página salta al pasar de uno a otro. */
   :is([data-modo="blanco"], [data-modo="tricolor"]) {

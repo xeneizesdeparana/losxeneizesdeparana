@@ -15,6 +15,7 @@ export function Pestanas() {
     ["/admin/reglas", "Reglas", puede("reglas")],
     ["/admin/cambios", "Cambios", puede("cambios")],
     ["/admin/permisos", "Permisos", general],
+    ["/admin/mantenimiento", "Mantenimiento", general],
   ].filter(([, , ver]) => ver) as [string, string, boolean][];
   if (lista.length === 1) return null;
   return <nav aria-label="Administración" className="pestanas mb-8 flex-wrap">

@@ -1,15 +1,16 @@
 import { useEffect } from "react";
-import { NavLink, Outlet, useLocation } from "react-router-dom";
+import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import { SECCIONES } from "../bloques/distribucion.ts";
 import { config } from "../comun/config.ts";
 import { useCuenta } from "../datos/Datos.tsx";
+import { useEstadoApp } from "../mantenimiento/Puerta.tsx";
 import { supabase } from "../servicios/supabase.ts";
 import { Cabecera } from "./Cabecera.tsx";
 import { BotonModo } from "./Modo.tsx";
 
 export function Marco() {
   const { pathname } = useLocation();
-  const { ficha, esAdmin, pendientes } = useCuenta();
+  const { ficha, esAdmin, pendientes } = useCuenta(), { mantenimiento } = useEstadoApp();
   useEffect(() => { scrollTo(0, 0); }, [pathname]);
   const secciones = [
     ...SECCIONES.filter((s) => s.menu && (ficha || (esAdmin && s.para === "miembros"))).map((s) => [s.ruta, s.titulo, s.menuSoloAncho ? "solo-ancho" : ""]),
@@ -28,6 +29,7 @@ export function Marco() {
           <button type="button" className="enlace min-h-11 cursor-pointer" onClick={() => supabase.auth.signOut({ scope: "local" })}>Salir</button></div>
       </div>
     </Cabecera>
+    {mantenimiento && <Link to="/admin/mantenimiento" className="cinta">La app está en mantenimiento. Solo entrás vos. <span className="underline underline-offset-4">Abrirla</span></Link>}
     <main className="contenido grow overflow-x-clip pb-28 min-[60rem]:pb-16"><Outlet /></main>
   </div>;
 }

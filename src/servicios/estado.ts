@@ -1,0 +1,28 @@
+import { ErrorApp } from "../comun/errores.ts";
+import { llamar, supabase } from "./supabase.ts";
+
+export interface Anuncio { id: string; titulo: string; texto: string }
+export interface EstadoApp { mantenimiento: { titulo: string; texto: string } | null; aviso: Anuncio | null }
+export interface AjustesEstado {
+  mantenimiento: boolean; mantenimiento_titulo: string; mantenimiento_texto: string;
+  aviso_activo: boolean; aviso_titulo: string; aviso_texto: string; aviso_desde: string | null; aviso_hasta: string | null;
+}
+
+export async function leerEstadoApp() {
+  const { data, error } = await supabase.rpc("ver_estado_app");
+  if (error) throw new ErrorApp(error.message);
+  return data as EstadoApp;
+}
+/** La base solo se los entrega a la administración general. */
+export async function leerAjustesEstado() {
+  const { data, error } = await supabase.from("estado_app").select("*").single();
+  if (error) throw new ErrorApp(error.message);
+  return data as AjustesEstado;
+}
+export async function esGeneral(userId: string) {
+  const { data, error } = await supabase.from("administradores").select("general").eq("user_id", userId).maybeSingle();
+  if (error) throw new ErrorApp(error.message);
+  return Boolean(data?.general);
+}
+export const guardarMantenimiento = (d: { activo: boolean; titulo: string; texto: string }) => llamar("administracion", { accion: "mantenimiento", ...d });
+export const guardarAviso = (d: { activo: boolean; titulo: string; texto: string; desde: string; hasta: string }) => llamar("administracion", { accion: "aviso", ...d });

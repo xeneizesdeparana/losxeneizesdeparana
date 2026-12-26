@@ -166,6 +166,12 @@ export async function administracion(ctx: ContextoUsuario, c: Record<string, unk
         })) },
       });
       return { ok: true };
+    case "mantenimiento":
+      await ctx.rpc("guardar_mantenimiento", { p_admin, p_activo: c.activo === true, p_titulo: texto(c.titulo), p_texto: texto(c.texto) });
+      return { ok: true };
+    case "aviso":
+      await ctx.rpc("guardar_aviso", { p_admin, p_activo: c.activo === true, p_titulo: texto(c.titulo), p_texto: texto(c.texto), p_desde: fecha(c.desde), p_hasta: fecha(c.hasta) });
+      return { ok: true };
     default:
       throw new ErrorNegocio("accion_invalida", 400);
   }

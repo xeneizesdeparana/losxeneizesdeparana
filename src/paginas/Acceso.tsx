@@ -9,12 +9,12 @@ import { supabase } from "../servicios/supabase.ts";
 import { useSesion } from "../sesion/Sesion.tsx";
 
 /** Recuadro centrado sobre la cancha. Al cambiar de tema cambian los colores, nunca las medidas. */
-function Hoja({ titulo, desfile, children }: { titulo: string; desfile?: boolean; children: ReactNode }) {
+export function Hoja({ titulo, desfile, children }: { titulo: string; desfile?: boolean; children: ReactNode }) {
   return <div className="acceso" data-desfile={desfile || undefined}>{desfile && <div className="acceso-aire" />}<div className="acceso-escena">{desfile && <Desfile />}<main className="acceso-recuadro">
     <header className="acceso-franja" data-invertido>
       <img src={`${import.meta.env.BASE_URL}escudo.png`} alt="" width="560" height="454" className="w-16 sm:w-20" />
       <div className="min-w-0 grow"><p className="titulo text-lg sm:text-xl">{config.pena}</p>
-        <h1 className="titulo mt-1 text-[clamp(1.35rem,17vw-2rem,2.25rem)] text-acento sm:text-[2.75rem]">{titulo}</h1></div>
+        <h1 className="titulo mt-1 text-[clamp(1.35rem,17vw-2rem,2.25rem)] wrap-anywhere text-acento sm:text-[2.75rem]">{titulo}</h1></div>
       <BotonModo />
     </header>
     <div className="acceso-cuerpo">{children}</div>

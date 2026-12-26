@@ -12,6 +12,7 @@ const TEXTOS: Record<string, string> = {
   email_invalido: "Revisá el correo: tiene que ser el de tu cuenta de Mercado Pago.",
   mercado_pago_rechazo: "Mercado Pago no aceptó la operación. Revisá los datos e intentá de nuevo.",
   no_se_pudo_cancelar: "Mercado Pago no confirmó la baja. El débito sigue activo: intentá de nuevo en unos minutos.",
+  en_mantenimiento: "La app está en mantenimiento. Volvé a probar en un rato.",
   sesion_vencida: "Tu sesión venció. Volvé a ingresar.",
   no_autorizado: "Tu cuenta no tiene permiso para administrar.",
   solicitud_resuelta: "Otra persona ya resolvió esta solicitud. Actualizá la lista.",
