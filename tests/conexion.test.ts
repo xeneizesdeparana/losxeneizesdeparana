@@ -10,7 +10,7 @@ import { suscripcion } from "../supabase/functions/suscripcion/manejador.ts";
 import { crearEntorno } from "./apoyo.ts";
 
 let e: Awaited<ReturnType<typeof crearEntorno>>, general: any, tesoreria: any, sinBloque: any;
-let cuenta = 555, serie = 0, valido = true;
+let cuenta = 555, serie = 0, valido = true, tokenPrueba: string | undefined;
 const pedidos: any[] = [], usados = new Set<string>();
 const LLAVE = "ficticia";
 /** Doble de OAuth: cada código y cada permiso de renovación sirve una sola vez. */
@@ -24,9 +24,9 @@ const buscar: typeof fetch = async (url, init) => {
     const n = ++serie;
     return ok({ access_token: `acceso-${n}`, refresh_token: `renueva-${n}`, expires_in: 180 * 86400, user_id: cuenta, live_mode: true });
   }
-  return valido ? ok({ id: cuenta, nickname: `PENA${cuenta}` }) : ok({ message: "invalid token" }, 401);
+  return valido ? ok({ id: cuenta, nickname: `PENA${cuenta}`, tags: new Headers(init!.headers).get("authorization") === "Bearer de-prueba" ? ["test_user"] : ["normal"] }) : ok({ message: "invalid token" }, 401);
 };
-const con = () => new Conexion({ rpc: e.rpc, clientId: () => "123", clientSecret: () => LLAVE, retorno: () => "https://x.test/retorno", buscar });
+const con = () => new Conexion({ rpc: e.rpc, clientId: () => "123", clientSecret: () => LLAVE, retorno: () => "https://x.test/retorno", tokenPrueba: () => tokenPrueba, buscar });
 const pedir = (quien: any, accion: string) => conexionMp({ ...quien.ctx, conexion: con() }, con(), true, { accion }) as Promise<any>;
 const iniciar = async (quien: any) => new URL((await pedir(quien, "iniciar")).url);
 const volver = async (q: string) => new URL((await retornoMp(e.rpc, con(), "https://pena.test/app/", new Request(`https://x.test/retorno?${q}`))).headers.get("location")!);
@@ -76,6 +76,19 @@ describe("conexión de Mercado Pago", () => {
     expect(JSON.stringify(visto)).not.toContain((await guardada()).acceso);
     // El mismo regreso no sirve dos veces.
     expect((await volver(`code=dos&state=${estado}`)).searchParams.get("r")).toBe("vencido");
+  });
+  it("en modo de prueba usa esa credencial, lo avisa y no toca la cuenta conectada", async () => {
+    const antes = await guardada();
+    expect(await pedir(tesoreria, "estado")).not.toHaveProperty("modo_prueba");
+    tokenPrueba = "de-prueba";
+    try {
+      expect(await con().token()).toBe("de-prueba");
+      expect((await pedir(tesoreria, "estado")).modo_prueba).toBe(true);
+      tokenPrueba = "credencial-real";
+      await expect(con().token()).rejects.toThrow("credencial_no_es_de_prueba");
+    } finally { tokenPrueba = undefined; }
+    expect(await guardada()).toEqual(antes);
+    expect(await con().token()).toBe(`acceso-${serie}`);
   });
   it("rechaza regresos inventados, vencidos, cancelados o de quien perdió el permiso", async () => {
     const antes = (await guardada()).acceso, r = async (q: string) => (await volver(q)).searchParams.get("r");

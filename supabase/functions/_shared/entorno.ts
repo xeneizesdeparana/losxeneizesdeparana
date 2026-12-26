@@ -29,6 +29,11 @@ const rpc: Rpc = async <T>(funcion: string, parametros?: Record<string, unknown>
   return data as T;
 };
 
+const tokenPrueba = () => Deno.env.get("PRUEBA_TOKEN")?.trim() || undefined;
+
+/** Cada modo del webhook tiene su clave. La de prueba solo vale mientras la app está en modo de prueba. */
+export const clavesWebhook = () => [secreto("MP_WEBHOOK_SECRET"), ...(tokenPrueba() ? [Deno.env.get("PRUEBA_WEBHOOK")?.trim() ?? ""] : [])];
+
 export const mpConfigurado = () => Boolean(Deno.env.get("MP_CLIENT_ID") && Deno.env.get("MP_CLIENT_SECRET"));
 
 export const conexion = () => new Conexion({
@@ -36,6 +41,7 @@ export const conexion = () => new Conexion({
   clientId: () => secreto("MP_CLIENT_ID"),
   clientSecret: () => secreto("MP_CLIENT_SECRET"),
   retorno: () => `${secreto("SUPABASE_URL")}/functions/v1/conexion-mp-retorno`,
+  tokenPrueba,
 });
 
 export function contexto(): Contexto {

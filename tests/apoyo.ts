@@ -73,11 +73,11 @@ export async function crearEntorno() {
 
   let aviso = 0;
   async function notificar(ctx: ContextoUsuario, tipo: string, id: string,
-    o: { avisoId?: string; secreto?: string; idFirmado?: string } = {}) {
+    o: { avisoId?: string; secreto?: string; idFirmado?: string; otras?: string[] } = {}) {
     const ts = String(Date.now()), requestId = randomUUID();
     const v1 = createHmac("sha256", o.secreto ?? FIRMA)
       .update(`id:${(o.idFirmado ?? id).toLowerCase()};request-id:${requestId};ts:${ts};`).digest("hex");
-    return webhook(ctx, FIRMA, new Request(`https://x.test/mp-webhook?data.id=${id}&type=${tipo}`, {
+    return webhook(ctx, [FIRMA, "", ...(o.otras ?? [])], new Request(`https://x.test/mp-webhook?data.id=${id}&type=${tipo}`, {
       method: "POST",
       headers: { "x-signature": `ts=${ts},v1=${v1}`, "x-request-id": requestId },
       body: JSON.stringify({ id: o.avisoId ?? `aviso-${++aviso}`, type: tipo, action: "x", data: { id } }),

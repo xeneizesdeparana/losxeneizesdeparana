@@ -52,6 +52,7 @@ const TEXTOS: Record<string, string> = {
   ficha_con_movimientos: "Esta ficha tiene pagos o débitos registrados, así que no se puede quitar. Podés darla de baja.",
   foto_invalida: "No pudimos usar esa foto. Probá con otra.",
   foto_no_subida: "No pudimos subir la foto. Revisá tu conexión e intentá de nuevo.",
+  credencial_no_es_de_prueba: "El modo de prueba tiene cargada una credencial que no es de prueba. Hay que corregirla en Supabase.",
   cobro_no_conectado: "Por ahora no se puede pagar por la app. Consultá con la administración.",
   mp_sin_configurar: "Falta que la administración general registre la app en Mercado Pago.",
   debitos_activos: "Hay afiliados con débito automático en esta cuenta. Primero tienen que darlo de baja, porque si no se les seguiría cobrando sin que la app lo vea.",

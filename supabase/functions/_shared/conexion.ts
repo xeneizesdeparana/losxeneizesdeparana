@@ -16,12 +16,24 @@ export interface DatosApp {
   clientSecret: () => string;
   /** Dirección fija, igual a la cargada en la aplicación de Mercado Pago. */
   retorno: () => string;
+  /** Credencial de prueba. Si está cargada, la app entera pasa a modo de prueba y no usa la cuenta conectada:
+   *  Mercado Pago no deja cobrarle a una cuenta de prueba desde la aplicación de una cuenta real. */
+  tokenPrueba?: () => string | undefined;
   buscar?: typeof fetch;
 }
 
 export class Conexion implements ConexionMp {
   private actual?: Promise<{ token: string; acceso: string }>;
   constructor(private d: DatosApp) {}
+
+  get modoPrueba() { return Boolean(this.d.tokenPrueba?.()); }
+  /** Si por error se cargara una credencial real, no se cobra. */
+  private async leerPrueba() {
+    const token = this.d.tokenPrueba!()!;
+    const yo = await this.pedir("/users/me", { headers: { Authorization: `Bearer ${token}` } });
+    if (!yo.tags?.includes("test_user")) throw new ErrorNegocio("credencial_no_es_de_prueba", 503);
+    return { token, acceso: "" };
+  }
 
   private async pedir(ruta: string, init: RequestInit) {
     const r = await (this.d.buscar ?? fetch)(API + ruta, { ...init, signal: AbortSignal.timeout(8000) });
@@ -81,7 +93,7 @@ export class Conexion implements ConexionMp {
     return { token: await descifrar(c.acceso, this.d.clientSecret()), acceso: c.acceso };
   }
   private vigente() {
-    return this.actual ??= this.leer().catch((e) => { this.actual = undefined; throw e; });
+    return this.actual ??= (this.modoPrueba ? this.leerPrueba() : this.leer()).catch((e) => { this.actual = undefined; throw e; });
   }
 
   token = async () => (await this.vigente()).token;

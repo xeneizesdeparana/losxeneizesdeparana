@@ -39,7 +39,16 @@ Lo hace una sola vez quien desarrolla o administra la app, con su propia cuenta.
 1. En Administrar, Permisos, habilitá el bloque **Mercado Pago** a quien lleva el dinero.
 2. Esa persona entra en Administrar, Mercado Pago, toca **Conectar** y autoriza en la página de Mercado Pago. Nadie le pasa su correo ni su contraseña a nadie.
 
-Para probar sin dinero real, conectá primero una **cuenta de prueba vendedora** (se crean en la aplicación) y pagá con una compradora.
+### Modo de prueba
+
+Una cuenta de prueba conectada desde el panel **no puede cobrar**: Mercado Pago no acepta mezclarla con la aplicación de una cuenta real. Para probar sin dinero real, cargá estos dos secretos. Mientras `PRUEBA_TOKEN` exista, toda la app cobra de prueba y el panel lo avisa.
+
+| Nombre | Valor |
+|---|---|
+| `PRUEBA_TOKEN` | Access Token de las credenciales de **prueba** de la aplicación |
+| `PRUEBA_WEBHOOK` | Clave secreta de Webhooks, pestaña **modo de prueba**, con la misma URL y los mismos eventos |
+
+Pagá con la sesión iniciada en la cuenta **compradora** de prueba. Antes de cobrar de verdad, borrá los dos secretos y deshacé los pagos de prueba.
 
 ## 5. Secretos y funciones
 

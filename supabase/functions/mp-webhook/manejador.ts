@@ -21,13 +21,13 @@ async function procesar(ctx: Contexto, tipo: string, id: string): Promise<string
   }
 }
 
-export async function webhook(ctx: Contexto, secreto: string, req: Request): Promise<Response> {
+export async function webhook(ctx: Contexto, secretos: string[], req: Request): Promise<Response> {
   if (req.method !== "POST") return new Response(null, { status: 405 });
   const q = new URL(req.url).searchParams;
   const dataId = q.get("data.id");
-  const valida = await firmaValida({
+  const valida = (await Promise.all(secretos.map((secreto) => firmaValida({
     firma: req.headers.get("x-signature"), requestId: req.headers.get("x-request-id"), dataId, secreto,
-  });
+  })))).includes(true);
   if (!valida || !dataId) return new Response(null, { status: 401 });
 
   // Del cuerpo solo se usa el identificador del aviso y su tipo; nunca importes ni estados.

@@ -4,6 +4,8 @@ export interface EstadoConexion {
   /** Falso si todavía no se registró la app en Mercado Pago. */
   configurada: boolean;
   puede_conectar: boolean;
+  /** Los pagos de toda la app son de prueba. */
+  modo_prueba?: boolean;
   conexion: { cuenta: string; nombre: string; prueba: boolean; caida: boolean; desde: string; por: string } | null;
 }
 export const estadoMercadoPago = () => llamar<EstadoConexion>("conexion-mp", { accion: "estado" });

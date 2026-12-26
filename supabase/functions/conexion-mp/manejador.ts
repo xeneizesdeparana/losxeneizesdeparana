@@ -10,7 +10,7 @@ export async function conexionMp(ctx: ContextoUsuario, con: Conexion, configurad
       const leer = () => ctx.rpc<{ conexion: unknown }>("estado_conexion_mp", { p_admin });
       const e = await leer(); // Primero el permiso; recién después se consulta afuera.
       if (configurada && e.conexion) await con.comprobar();
-      return { ...(await leer()), configurada };
+      return { ...(await leer()), configurada, ...(con.modoPrueba ? { modo_prueba: true } : {}) };
     }
     case "iniciar": {
       const estado = crypto.randomUUID() + crypto.randomUUID();

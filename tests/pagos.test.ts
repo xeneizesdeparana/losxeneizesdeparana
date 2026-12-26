@@ -97,6 +97,8 @@ describe("webhooks", () => {
     const p = await pagar();
     e.mp.orden(p.orden, "processed", "accredited");
     expect((await e.notificar(a.ctx, "order", p.orden, { secreto: "otra" })).status).toBe(401);
+    // La clave del modo de prueba vale solo si está habilitada.
+    expect((await e.notificar(a.ctx, "order", p.orden, { secreto: "de-prueba", otras: ["otra"] })).status).toBe(401);
     expect((await e.notificar(a.ctx, "order", p.orden, { idFirmado: "ORDTST1" })).status).toBe(401);
     expect((await estados())[0]).not.toBe("pagada");
   });

@@ -31,6 +31,7 @@ export function PanelMercadoPago() {
       {regreso === "ok" && c && !c.caida && <Aviso tipo="info">Listo, la cuenta quedó conectada.</Aviso>}
       {fallo && <Aviso>No pudimos consultar la conexión. Revisá tu internet y volvé a entrar.</Aviso>}
       {!e && !fallo && <Espera texto="Consultando a Mercado Pago" />}
+      {e?.modo_prueba && <Aviso tipo="info"><strong>Modo de prueba.</strong> Los pagos de la app no mueven dinero real, aunque las cuotas figuren pagadas. No la uses para cobrar hasta que se desactive.</Aviso>}
       {e && <section className="hoja" aria-labelledby="t-mp">
         <h2 id="t-mp" className="titulo text-3xl">{c ? "Cuenta donde se cobra" : "Todavía no hay una cuenta conectada"}</h2>
         {c ? <>
