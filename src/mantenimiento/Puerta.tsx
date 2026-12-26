@@ -1,6 +1,7 @@
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { Espera } from "../componentes/Basicos.tsx";
+import { Ingresar } from "../paginas/Acceso.tsx";
 import { type EstadoApp, esGeneral, leerEstadoApp } from "../servicios/estado.ts";
 import { useSesion } from "../sesion/Sesion.tsx";
 import { Anuncio, vistoAntes } from "./Anuncio.tsx";
@@ -12,7 +13,7 @@ export const useEstadoApp = () => useContext(Contexto);
 
 /** Cierra la app en mantenimiento, salvo para la administración general, y muestra el aviso vigente. */
 export function Puerta({ children }: { children: ReactNode }) {
-  const { sesion, lista } = useSesion(), { pathname, state } = useLocation(), id = sesion?.user.id;
+  const { sesion, lista } = useSesion(), { pathname } = useLocation(), id = sesion?.user.id;
   const [estado, setEstado] = useState<EstadoApp>(), [cerrado, setCerrado] = useState("");
   const [general, setGeneral] = useState<{ id: string; si: boolean }>();
   const actualizar = useCallback(async () => {
@@ -40,8 +41,9 @@ export function Puerta({ children }: { children: ReactNode }) {
   if (!estado || !lista) return <Espera texto="Cargando" />;
   if (estado.mantenimiento) {
     if (id && general?.id !== id) return <Espera texto="Cargando" />;
-    // La general entra por el enlace de la pantalla, o recupera su contraseña desde el correo.
-    const ingresando = !id && ((pathname === "/ingresar" && state?.general) || pathname === "/recuperar");
+    // La general entra por su propia dirección, que figura en el panel, o recupera su contraseña.
+    if (!id && pathname === "/general") return <Ingresar />;
+    const ingresando = !id && pathname === "/recuperar";
     if (!(id && general?.si) && !ingresando && pathname !== "/nueva-clave") return <EnMantenimiento {...estado.mantenimiento} conSesion={Boolean(id)} />;
   }
   const { aviso } = estado;

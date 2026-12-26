@@ -1,4 +1,5 @@
 import { type FormEvent, useCallback, useEffect, useState } from "react";
+import { urlApp } from "../../comun/config.ts";
 import { fechaConDia, fechaCorta, hoy } from "../../comun/formato.ts";
 import { Area, Aviso, Boton, Campo, Confirmar } from "../../componentes/Basicos.tsx";
 import { useAccion } from "../../datos/accion.ts";
@@ -34,7 +35,7 @@ function Cierre({ d, leer }: Props) {
   return <section className="hoja" aria-labelledby="t-cierre">
     <div><h2 id="t-cierre" className="titulo text-3xl">Pantalla de mantenimiento</h2>
       <p className="mt-2"><span className={`marca ${d.mantenimiento ? "m-vencida" : "m-pagada"}`}>{d.mantenimiento ? "App cerrada" : "App abierta"}</span></p></div>
-    <p>Al activarla, todos ven este mensaje con la cancha de fondo y nadie puede entrar, salvo vos.</p>
+    <p>Al activarla, todos ven este mensaje con la cancha de fondo y nadie puede entrar, salvo vos. Si se te cierra la sesión, ingresá por <strong className="wrap-anywhere">{urlApp}#/general</strong></p>
     <Campo etiqueta="Título" value={titulo} onChange={(e) => setTitulo(e.target.value)} maxLength={60} />
     <Area etiqueta="Mensaje" value={texto} onChange={(e) => setTexto(e.target.value)} maxLength={600} />
     {error && <Aviso>{error}</Aviso>}{listo && <Aviso tipo="info">{listo}</Aviso>}

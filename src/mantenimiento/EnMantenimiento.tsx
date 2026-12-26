@@ -1,4 +1,3 @@
-import { Link } from "react-router-dom";
 import { Boton } from "../componentes/Basicos.tsx";
 import { Hoja } from "../paginas/Acceso.tsx";
 import { supabase } from "../servicios/supabase.ts";
@@ -12,7 +11,7 @@ const LINEAS: [string, number][] = [
 const TOTAL = LINEAS.reduce((t, [, largo]) => t + largo, 0), VUELTA = "18s", MARCANDO = .88; // el resto queda terminada
 const TRAZOS = LINEAS.map(([d, largo], i) => {
   const antes = LINEAS.slice(0, i).reduce((t, [, l]) => t + l, 0), a = (antes / TOTAL) * MARCANDO, b = ((antes + largo) / TOTAL) * MARCANDO;
-  return { d, tiempos: i ? `0;${a.toFixed(4)};${b.toFixed(4)};1` : `0;${b.toFixed(4)};1`, valores: i ? "1;1;0;0" : "1;0;0" };
+  return { d, tiempos: i ? `0;${a.toFixed(4)};${b.toFixed(4)};1` : `0;${b.toFixed(4)};1`, valores: i ? "1.01;1.01;0;0" : "1.01;0;0" };
 });
 
 /** La cancha se va marcando sola, con el carrito de la cal adelante. */
@@ -21,7 +20,7 @@ function Marcado() {
   return <svg className="marcado" viewBox="0 0 320 160" aria-hidden>
     <path className="marcado-pasto" d="M0 0H40V160H0ZM80 0H120V160H80ZM160 0H200V160H160ZM240 0H280V160H240Z" />
     <g fill="none" stroke="currentColor">{TRAZOS.map(({ d, tiempos, valores }) => <g key={d}><path d={d} opacity=".22" />
-      <path d={d} strokeWidth="3" pathLength="1" strokeDasharray="1 1">
+      <path d={d} strokeWidth="3" pathLength="1" strokeDasharray="1 2">
         {!quieto && <animate attributeName="stroke-dashoffset" values={valores} keyTimes={tiempos} dur={VUELTA} repeatCount="indefinite" />}</path></g>)}</g>
     {!quieto && <g><rect x="-7" y="-5" width="14" height="10" rx="1.5" fill="currentColor" /><circle r="2.4" fill="var(--fondo)" />
       <animateMotion path={LINEAS.map(([d]) => d).join("")} rotate="auto" calcMode="linear" keyPoints="0;1;1" keyTimes={`0;${MARCANDO};1`} dur={VUELTA} repeatCount="indefinite" /></g>}
@@ -32,8 +31,6 @@ export function EnMantenimiento({ titulo, texto, conSesion }: { titulo: string; 
   return <Hoja titulo={titulo}><div className="grid gap-5">
     <Marcado />
     <p className="text-lg whitespace-pre-line wrap-anywhere">{texto}</p>
-    <p className="text-suave">Cuando terminemos, la app se abre sola.</p>
-    {conSesion ? <Boton variante="texto" onClick={() => supabase.auth.signOut({ scope: "local" })}>Salir de mi cuenta</Boton>
-      : <Link to="/ingresar" state={{ general: true }} className="enlace">Soy de la administración general</Link>}
+    {conSesion && <Boton variante="texto" onClick={() => supabase.auth.signOut({ scope: "local" })}>Salir de mi cuenta</Boton>}
   </div></Hoja>;
 }
