@@ -47,8 +47,8 @@ export function Desfile() {
       return { svg, prenda: c.querySelector<HTMLElement>(".desfile-camiseta")!, luz: c.querySelector<HTMLElement>(".desfile-luz")!, partes: partes(svg), entro: -1, x: 0, ciclo: 0, llego: false };
     });
     let cambia = true, cuadro = 0, antes = 0;
-    const escribir = () => { cambia = false; }, elegir = () => { cambia = false; eligio.current = true; };
-    recuadro.addEventListener("input", escribir); boton.addEventListener("click", elegir);
+    const elegir = () => { cambia = false; eligio.current = true; };
+    boton.addEventListener("click", elegir);
     reloj.current = 0;
 
     const paso = (ahora: number) => {
@@ -108,7 +108,7 @@ export function Desfile() {
     cuadro = requestAnimationFrame(paso);
     return () => {
       cancelAnimationFrame(cuadro);
-      recuadro.removeEventListener("input", escribir); boton.removeEventListener("click", elegir);
+      boton.removeEventListener("click", elegir);
     };
   }, [fin]);
   // Si entró a mitad del desfile, la app se abre con el tema que tenía, salvo que haya elegido otro.
