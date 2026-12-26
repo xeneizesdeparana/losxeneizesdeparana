@@ -10,6 +10,7 @@ export function Pestanas() {
     ["/admin/beneficios", "Beneficios", puede("beneficios")],
     ["/admin/sorteos", "Sorteos", puede("sorteos")],
     ["/admin/social", "Social", puede("noticias")],
+    ["/admin/redes", "Redes", puede("noticias")],
     ["/admin/donaciones", "Donaciones", puede("pagos")],
     ["/admin/mercado-pago", "Mercado Pago", puede("mercado_pago")],
     ["/admin/reglas", "Reglas", puede("reglas")],

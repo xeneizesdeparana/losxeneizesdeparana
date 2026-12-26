@@ -49,6 +49,27 @@ export function enlaceInstagram(v: unknown): string {
   throw new ErrorNegocio("enlace_invalido", 400);
 }
 
+const REDES = {
+  facebook: /^((www|m|web|es-la)\.)?(facebook|fb)\.com$/,
+  tiktok: /^((www|m|vm|vt)\.)?tiktok\.com$/,
+  instagram: /^((www|m)\.)?instagram\.com$/,
+};
+/** Enlace a la cuenta de la peña en una red, sin los datos que se agregan al compartir. Vacío si no hay. */
+export function enlaceRed(red: keyof typeof REDES, v: unknown): string {
+  const t = String(v ?? "").trim();
+  if (!t) return "";
+  try {
+    const u = new URL(/^[a-z][a-z0-9+.-]*:/i.test(t) ? t : `https://${t}`);
+    if (/^https?:$/.test(u.protocol) && REDES[red].test(u.hostname) && u.pathname.length > 1) {
+      // Los enlaces cortos de TikTok solo existen en su propia dirección, y los perfiles sin nombre de Facebook van por número.
+      const corto = red === "tiktok" && /^v[mt]\./.exec(u.hostname)?.[0];
+      const id = red === "facebook" && u.pathname === "/profile.php" ? u.searchParams.get("id") ?? "" : null;
+      if (id === null || /^\d+$/.test(id)) return `https://${corto || "www."}${red}.com${u.pathname}${id ? `?id=${id}` : ""}`;
+    }
+  } catch { /* no es una dirección */ }
+  throw new ErrorNegocio(`red_${red}`, 400);
+}
+
 /** Solo los campos presentes y con valor. El formato fino lo controla la base. */
 export function personales(v: unknown): Record<string, string> {
   if (typeof v !== "object" || v === null || Array.isArray(v)) throw new ErrorNegocio("datos_invalidos", 400);

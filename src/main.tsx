@@ -21,6 +21,7 @@ import { PanelPermisos } from "./paginas/admin/Permisos.tsx";
 import { PanelReglas } from "./paginas/admin/PanelReglas.tsx";
 import { PanelDonaciones } from "./paginas/admin/Donaciones.tsx";
 import { PanelNoticias } from "./paginas/admin/Noticias.tsx";
+import { PanelRedes } from "./paginas/admin/Redes.tsx";
 import { PanelSorteos } from "./paginas/admin/Sorteos.tsx";
 import { SeguimientoCuotas } from "./paginas/admin/SeguimientoCuotas.tsx";
 import { Solicitudes } from "./paginas/admin/Solicitudes.tsx";
@@ -65,6 +66,7 @@ createRoot(document.getElementById("raiz")!).render(<StrictMode>
           <Route path="categorias" element={<Con permiso={["categorias", "importes"]}><Categorias /></Con>} />
           <Route path="sorteos" element={<Con permiso={["sorteos"]}><PanelSorteos /></Con>} />
           <Route path="social" element={<Con permiso={["noticias"]}><PanelNoticias /></Con>} />
+          <Route path="redes" element={<Con permiso={["noticias"]}><PanelRedes /></Con>} />
           <Route path="beneficios" element={<Con permiso={["beneficios"]}><PanelBeneficios /></Con>} />
           <Route path="donaciones" element={<Con permiso={["pagos"]}><PanelDonaciones /></Con>} />
           <Route path="mercado-pago" element={<Con permiso={["mercado_pago"]}><PanelMercadoPago /></Con>} />

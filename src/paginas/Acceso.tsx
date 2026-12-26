@@ -4,6 +4,7 @@ import { config, urlApp } from "../comun/config.ts";
 import { Aviso, Boton, Campo, CampoClave } from "../componentes/Basicos.tsx";
 import { CAMPOS_CONTACTO, CAMPOS_IDENTIDAD, CamposPersonales, leerCampos } from "../componentes/Personales.tsx";
 import { BotonModo } from "../componentes/Modo.tsx";
+import { IconosRedes } from "../componentes/Redes.tsx";
 import { Desfile } from "../desfile/Desfile.tsx";
 import { supabase } from "../servicios/supabase.ts";
 import { useSesion } from "../sesion/Sesion.tsx";
@@ -45,6 +46,7 @@ export function Ingresar() {
       <Link to="/recuperar" className="enlace">Olvidé mi contraseña</Link>
       <p>¿Todavía no tenés cuenta? <Link to="/registro" className="enlace font-semibold">Registrate</Link></p>
     </form>
+    <IconosRedes />
   </Hoja>;
 }
 

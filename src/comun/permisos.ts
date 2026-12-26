@@ -12,7 +12,7 @@ export const PERMISOS = [
   { clave: "cambios", nombre: "Historial", detalle: "Ver qué cambió cada persona." },
   { clave: "mercado_pago", nombre: "Mercado Pago", detalle: "Conectar la cuenta donde se cobra. Quien lo tenga decide a qué cuenta llega el dinero." },
   { clave: "sorteos", nombre: "Sorteos", detalle: "Armar, sortear, publicar y eliminar sorteos, y programar el automático." },
-  { clave: "noticias", nombre: "Social", detalle: "Publicar, editar y eliminar noticias, y cambiar las fotos del carrusel." },
+  { clave: "noticias", nombre: "Social", detalle: "Publicar, editar y eliminar noticias, y cambiar las fotos del carrusel y los enlaces a las redes." },
   { clave: "beneficios", nombre: "Beneficios", detalle: "Publicar los descuentos y beneficios de cada categoría." },
 ] as const;
 export type Permiso = (typeof PERMISOS)[number]["clave"];

@@ -2,7 +2,7 @@
 // usuario del token, así que llamar a esta función sin ser administrador no sirve.
 import { cancelarOrden, intentarAjuste } from "../_shared/procesar.ts";
 import { type ContextoUsuario, ErrorNegocio } from "../_shared/tipos.ts";
-import { diaHora, enlaceInstagram, entero, fecha, importe, personales, rutaFoto, rutaImagen, uuid } from "../_shared/validar.ts";
+import { diaHora, enlaceInstagram, enlaceRed, entero, fecha, importe, personales, rutaFoto, rutaImagen, uuid } from "../_shared/validar.ts";
 
 const objeto = (v: unknown) => {
   if (typeof v !== "object" || v === null || Array.isArray(v)) throw new ErrorNegocio("datos_invalidos", 400);
@@ -139,6 +139,12 @@ export async function administracion(ctx: ContextoUsuario, c: Record<string, unk
       return { ok: true };
     case "boton_noticias":
       await ctx.rpc("guardar_boton_noticias", { p_admin, p_boton: texto(c.boton), p_enlace: enlaceInstagram(c.enlace) });
+      return { ok: true };
+    case "redes":
+      await ctx.rpc("guardar_redes", {
+        p_admin, p_titulo: texto(c.titulo), p_facebook: enlaceRed("facebook", c.facebook),
+        p_tiktok: enlaceRed("tiktok", c.tiktok), p_instagram: enlaceRed("instagram", c.instagram),
+      });
       return { ok: true };
     case "guardar_beneficio": {
       const d = objeto(c.datos);

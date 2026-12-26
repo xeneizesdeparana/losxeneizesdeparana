@@ -7,6 +7,7 @@ import { useEstadoApp } from "../mantenimiento/Puerta.tsx";
 import { supabase } from "../servicios/supabase.ts";
 import { Cabecera } from "./Cabecera.tsx";
 import { BotonModo } from "./Modo.tsx";
+import { PieRedes } from "./Redes.tsx";
 
 export function Marco() {
   const { pathname } = useLocation();
@@ -30,6 +31,7 @@ export function Marco() {
       </div>
     </Cabecera>
     {mantenimiento && <Link to="/admin/mantenimiento" className="cinta">La app está en mantenimiento. Solo entrás vos. <span className="underline underline-offset-4">Abrirla</span></Link>}
-    <main className="contenido grow overflow-x-clip pb-28 min-[60rem]:pb-16"><Outlet /></main>
+    <main className="contenido grow overflow-x-clip pb-28 has-[+.redes]:pb-14 min-[60rem]:pb-16"><Outlet /></main>
+    {!pathname.startsWith("/admin") && <PieRedes conMenu={secciones.length > 0} />}
   </div>;
 }

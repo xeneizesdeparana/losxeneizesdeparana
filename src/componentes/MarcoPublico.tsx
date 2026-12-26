@@ -3,6 +3,7 @@ import { Link, useLocation } from "react-router-dom";
 import { config } from "../comun/config.ts";
 import { Cabecera } from "./Cabecera.tsx";
 import { BotonModo } from "./Modo.tsx";
+import { PieRedes } from "./Redes.tsx";
 
 /** Para quien llega con un enlace compartido y no tiene la sesión iniciada. */
 export function MarcoPublico({ children }: { children: ReactNode }) {
@@ -15,5 +16,6 @@ export function MarcoPublico({ children }: { children: ReactNode }) {
       <section className="hoja" data-invertido aria-labelledby="t-sumate"><h2 id="t-sumate" className="titulo text-3xl">Sumate a la peña</h2>
         <p>Creá tu cuenta para afiliarte, ver todas las noticias y participar de los sorteos.</p>
         <Link to="/registro" className="boton boton-lleno">Crear mi cuenta</Link></section></main>
+    <PieRedes />
   </div>;
 }

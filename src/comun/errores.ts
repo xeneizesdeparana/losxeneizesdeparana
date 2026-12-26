@@ -71,6 +71,9 @@ const TEXTOS: Record<string, string> = {
   donacion_no_disponible: "Esta noticia ya no recibe donaciones.",
   donacion_rechazada: "Mercado Pago no aceptó la donación. Puede que el monto sea muy bajo: probá con uno mayor.",
   enlace_invalido: "Ese enlace no es de Instagram. Copialo desde la publicación y pegalo entero.",
+  red_facebook: "Ese enlace no es de Facebook. Abrí la página de la peña, copiá la dirección y pegala entera.",
+  red_tiktok: "Ese enlace no es de TikTok. Abrí el perfil de la peña, copiá la dirección y pegala entera.",
+  red_instagram: "Ese enlace no es de Instagram. Abrí el perfil de la peña, copiá la dirección y pegala entera.",
   pago_inexistente: "No encontramos ese pago en tu cuenta.",
 };
 export class ErrorApp extends Error {
