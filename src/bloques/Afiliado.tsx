@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { Link } from "react-router-dom";
 import { AFILIACION, fechaCorta, fechaLarga, mayuscula, numeroSocio, periodo } from "../comun/formato.ts";
 import { Bandera } from "../componentes/Bandera.tsx";
@@ -10,15 +11,19 @@ import { cambiarFoto } from "../servicios/afiliacion.ts";
 export function Portada() {
   const { afiliado: a, cuotas, personales: p, recargar } = useDatos();
   const debe = cuotas.some((c) => c.estado === "vencida");
+  // La palabra más larga manda: con eso el nombre crece hasta llenar su lugar sin cortarse.
+  const largo = Math.max(...`${a.nombre} ${a.apellido}`.split(/\s+/).map((t) => t.length));
   return <div className="portada">
     {BANDERA.inicio && <Bandera escudo={0.86} className="h-60 sm:h-96" />}
     <div className="portada-datos">
-      <p className="portada-nombre">{a.nombre} {a.apellido}</p>
-      <FotoEditable a={a} className="w-28 sm:w-36" guardar={async (foto) => { await cambiarFoto(foto); await recargar(); }} />
-      <p className="portada-numero"><span className="block">Afiliado</span><span className="titulo block text-7xl tabular-nums sm:text-9xl">{numeroSocio(a.numero_afiliado)}</span>
+      <p className="portada-nombre" style={{ "--largo": largo } as CSSProperties}><span>{a.nombre} {a.apellido}</span></p>
+      <div className="portada-foto"><FotoEditable a={a} className="w-28 sm:w-40 lg:w-52" guardar={async (foto) => { await cambiarFoto(foto); await recargar(); }} /></div>
+      <p className="portada-numero"><span className="block">Afiliado</span><span className="titulo block text-7xl tabular-nums lg:text-9xl">{numeroSocio(a.numero_afiliado)}</span>
         <Link to="/cuotas" className={`situacion ${debe ? "situacion-debe" : ""}`}>{debe ? "Cuotas impagas" : "Al día"}</Link></p>
-      <Link to="/perfil" className="boton boton-linea portada-perfil">{p?.dni && p.fecha_nacimiento && p.telefono && p.domicilio ? "Mi perfil" : "Completar mi perfil"}</Link>
-      <Link to="/carnet" className="boton boton-lleno portada-carnet">Mi carnet</Link>
+      <div className="portada-botones">
+        <Link to="/perfil" className="boton boton-linea">{p?.dni && p.fecha_nacimiento && p.telefono && p.domicilio ? "Mi perfil" : "Completar mi perfil"}</Link>
+        <Link to="/carnet" className="boton boton-lleno">Mi carnet</Link>
+      </div>
     </div>
   </div>;
 }
