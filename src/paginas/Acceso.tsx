@@ -2,22 +2,22 @@ import { type FormEvent, type ReactNode, useState } from "react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
 import { config, urlApp } from "../comun/config.ts";
 import { Aviso, Boton, Campo, CampoClave } from "../componentes/Basicos.tsx";
-import { Bandera } from "../componentes/Bandera.tsx";
 import { CAMPOS_CONTACTO, CAMPOS_IDENTIDAD, CamposPersonales, leerCampos } from "../componentes/Personales.tsx";
-import { BANDERA } from "../bloques/distribucion.ts";
 import { BotonModo } from "../componentes/Modo.tsx";
 import { supabase } from "../servicios/supabase.ts";
 import { useSesion } from "../sesion/Sesion.tsx";
 
+/** Recuadro centrado sobre la cancha. Al cambiar de tema cambian los colores, nunca las medidas. */
 function Hoja({ titulo, children }: { titulo: string; children: ReactNode }) {
-  return <div className={BANDERA.acceso ? "acceso" : "acceso acceso-simple"}>
-    {BANDERA.acceso && <Bandera className="h-60 lg:h-full" />}
-    <main className="flex flex-col justify-center gap-7 px-6 py-8 sm:px-12">
-      <div className="flex items-center justify-between gap-4"><p className="titulo flex items-center gap-3 text-2xl">{!BANDERA.acceso && <img src={`${import.meta.env.BASE_URL}escudo.png`} alt="" width="560" height="454" className="w-20" />}{config.pena}</p><BotonModo /></div>
-      <h1 className="titulo text-5xl text-acento sm:text-6xl">{titulo}</h1>
-      <div className="w-full max-w-sm">{children}</div>
-    </main>
-  </div>;
+  return <div className="acceso"><main className="acceso-recuadro">
+    <header className="acceso-franja" data-invertido>
+      <img src={`${import.meta.env.BASE_URL}escudo.png`} alt="" width="560" height="454" className="w-16 sm:w-20" />
+      <div className="min-w-0 grow"><p className="titulo text-lg sm:text-xl">{config.pena}</p>
+        <h1 className="titulo mt-1 text-[clamp(1.35rem,17vw-2rem,2.25rem)] text-acento sm:text-[2.75rem]">{titulo}</h1></div>
+      <BotonModo />
+    </header>
+    <div className="acceso-cuerpo">{children}</div>
+  </main></div>;
 }
 
 export function Ingresar() {
